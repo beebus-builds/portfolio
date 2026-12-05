@@ -285,12 +285,16 @@ function Hotspot({
     >
       {children}
       {hover && (
-        <Html position={labelAt} center style={{ pointerEvents: "none" }} zIndexRange={[20, 0]}>
-          <span className="studio__tag">
-            {label}
-            {armed && <small className="studio__tag-hint">Tap again to open</small>}
-          </span>
-        </Html>
+        <>
+          {/* Soft point light so the hovered object catches the room's attention */}
+          <pointLight position={labelAt} intensity={0.55} distance={0.85} color="#7fe3ff" decay={2} />
+          <Html position={labelAt} center style={{ pointerEvents: "none" }} zIndexRange={[20, 0]}>
+            <span className="studio__tag">
+              {label}
+              {armed && <small className="studio__tag-hint">Tap again to open</small>}
+            </span>
+          </Html>
+        </>
       )}
     </group>
   );
@@ -1240,11 +1244,26 @@ function Character({
               <meshStandardMaterial color="#1a1a1a" />
             </mesh>
           ))}
-          {/* glasses */}
+          {/* glasses frames */}
           {[-0.042, 0.042].map((x) => (
             <mesh key={`g${x}`} position={[x, 0.005, -0.112]}>
               <torusGeometry args={[0.026, 0.004, 6, 18]} />
               <meshStandardMaterial color="#111" />
+            </mesh>
+          ))}
+          {/* glasses lenses — thin physical glass inside each frame */}
+          {[-0.042, 0.042].map((x) => (
+            <mesh key={`lens${x}`} position={[x, 0.005, -0.112]}>
+              <circleGeometry args={[0.022, 18]} />
+              <meshPhysicalMaterial
+                color="#a8d4ff"
+                transparent
+                opacity={0.14}
+                roughness={0.04}
+                metalness={0}
+                transmission={0.88}
+                depthWrite={false}
+              />
             </mesh>
           ))}
           <mesh position={[0, -0.025, -0.115]}>
@@ -1380,8 +1399,8 @@ function useSkyTexture(hour: number) {
   const minute = Math.floor((((hour % 24) + 24) % 24) * 60);
   const { canvas, texture } = useMemo(() => {
     const surface = document.createElement("canvas");
-    surface.width = 256;
-    surface.height = 256;
+    surface.width = 512;
+    surface.height = 512;
     const tex = new THREE.CanvasTexture(surface);
     tex.colorSpace = THREE.SRGBColorSpace;
     return { canvas: surface, texture: tex };
@@ -1393,38 +1412,38 @@ function useSkyTexture(hour: number) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const gradient = ctx.createLinearGradient(0, 0, 0, 256);
+    const gradient = ctx.createLinearGradient(0, 0, 0, 512);
     gradient.addColorStop(0, sky.top.getStyle());
     gradient.addColorStop(1, sky.bottom.getStyle());
     ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillRect(0, 0, 512, 512);
 
     if (sky.stars > 0.02) {
       ctx.fillStyle = "#ffffff";
       for (let i = 0; i < 70; i++) {
         ctx.globalAlpha = (0.3 + ((i * 37) % 70) / 100) * sky.stars;
-        ctx.fillRect((i * 97) % 256, (i * 53) % 170, 1.6, 1.6);
+        ctx.fillRect((i * 97) % 512, (i * 53) % 340, 2.5, 2.5);
       }
       ctx.globalAlpha = 1;
     }
 
     // The sun (or the moon) rides an arc across the glass as the day passes.
-    const x = 30 + arc.t * 196;
-    const y = 206 - Math.sin(arc.t * Math.PI) * 150;
+    const x = 60 + arc.t * 392;
+    const y = 412 - Math.sin(arc.t * Math.PI) * 300;
     ctx.fillStyle = sky.orb.getStyle();
     ctx.shadowColor = sky.orb.getStyle();
-    ctx.shadowBlur = arc.night ? 22 : 30;
+    ctx.shadowBlur = arc.night ? 44 : 60;
     ctx.beginPath();
-    ctx.arc(x, y, arc.night ? 17 : 24, 0, Math.PI * 2);
+    ctx.arc(x, y, arc.night ? 34 : 48, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
 
     // Distant hills: Sindhuli is in the mountains.
     ctx.fillStyle = sky.hills.getStyle();
     ctx.beginPath();
-    ctx.moveTo(0, 256);
-    for (let px = 0; px <= 256; px += 16) ctx.lineTo(px, 200 - Math.sin(px / 30) * 18 - Math.sin(px / 11) * 6);
-    ctx.lineTo(256, 256);
+    ctx.moveTo(0, 512);
+    for (let px = 0; px <= 512; px += 32) ctx.lineTo(px, 400 - Math.sin(px / 60) * 36 - Math.sin(px / 22) * 12);
+    ctx.lineTo(512, 512);
     ctx.fill();
 
     texture.needsUpdate = true;
@@ -1437,24 +1456,24 @@ function useSkyTexture(hour: number) {
 function usePosterTexture() {
   return useMemo(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = 256;
-    canvas.height = 340;
+    canvas.width = 512;
+    canvas.height = 680;
     const ctx = canvas.getContext("2d");
     if (ctx) {
       ctx.fillStyle = "#101829";
-      ctx.fillRect(0, 0, 256, 340);
+      ctx.fillRect(0, 0, 512, 680);
       ctx.fillStyle = "#7fe3ff";
-      ctx.font = "700 92px sans-serif";
-      ctx.fillText("BP", 40, 150);
+      ctx.font = "700 184px sans-serif";
+      ctx.fillText("BP", 80, 300);
       ctx.fillStyle = "#ff8fc7";
-      ctx.fillRect(40, 175, 120, 8);
+      ctx.fillRect(80, 350, 240, 16);
       ctx.fillStyle = "#d7e3f4";
-      ctx.font = "500 22px monospace";
-      ctx.fillText("about.me", 40, 230);
+      ctx.font = "500 44px monospace";
+      ctx.fillText("about.me", 80, 460);
       ctx.fillStyle = "#6b7f99";
-      ctx.font = "400 17px monospace";
-      ctx.fillText("creative developer", 40, 262);
-      ctx.fillText("sindhuli · nepal", 40, 288);
+      ctx.font = "400 34px monospace";
+      ctx.fillText("creative developer", 80, 524);
+      ctx.fillText("sindhuli · nepal", 80, 576);
     }
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -1463,6 +1482,93 @@ function usePosterTexture() {
 }
 
 const BOOK_COLORS = ["#e2572b", "#3d8bfd", "#f4c14d", "#46b98a", "#a974ff", "#ef6f9c", "#4cc3d9", "#d8d0c0"];
+
+/**
+ * Dust motes drifting through the sunbeam from the window — only visible
+ * during morning and afternoon when the light is strong enough to catch them.
+ */
+function DustMotes({ phase }: { phase: DayPhase }) {
+  const visible = phase === "morning" || phase === "afternoon";
+  const COUNT = 55;
+  const pointsRef = useRef<THREE.Points>(null);
+  const seeds = useMemo(
+    () =>
+      Array.from({ length: COUNT }, (_, i) => ({
+        x: ((i * 97 + 13) % 140) / 100 - 0.7 - 1.25,
+        y: 0.75 + ((i * 53 + 7) % 100) / 100 * 1.3,
+        z: -0.5 + ((i * 37 + 11) % 100) / 100 * 0.6,
+        vx: ((i * 17) % 10 - 5) * 0.00028,
+        vy: ((i * 23) % 10 - 5) * 0.00014,
+        vz: ((i * 31) % 10 - 5) * 0.00022,
+      })),
+    []
+  );
+  const geo = useMemo(() => {
+    const positions = new Float32Array(COUNT * 3);
+    seeds.forEach((s, i) => {
+      positions[i * 3] = s.x;
+      positions[i * 3 + 1] = s.y;
+      positions[i * 3 + 2] = s.z;
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    return g;
+  }, [seeds]);
+
+  useFrame(() => {
+    if (!visible || !pointsRef.current) return;
+    const attr = pointsRef.current.geometry.attributes.position as THREE.BufferAttribute;
+    seeds.forEach((s, i) => {
+      s.x += s.vx;
+      s.y += s.vy;
+      s.z += s.vz;
+      if (s.x < -2.0 || s.x > -0.4) s.vx *= -1;
+      if (s.y < 0.75 || s.y > 2.1) s.vy *= -1;
+      if (s.z < -0.55 || s.z > 0.15) s.vz *= -1;
+      attr.setXYZ(i, s.x, s.y, s.z);
+    });
+    attr.needsUpdate = true;
+  });
+
+  if (!visible) return null;
+  return (
+    <points ref={pointsRef} geometry={geo}>
+      <pointsMaterial size={0.0042} color="#ffe8c0" transparent opacity={0.5} sizeAttenuation depthWrite={false} />
+    </points>
+  );
+}
+
+/** A handful of bright stars that twinkle in real-time, layered in front of the sky canvas. */
+function TwinklingStars({ starIntensity }: { starIntensity: number }) {
+  const ref = useRef<THREE.Points>(null);
+  const geo = useMemo(() => {
+    const count = 55;
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3]     = ((i * 97 + 13) % 90 - 45) * 0.0095; // x: ±0.43
+      pos[i * 3 + 1] = ((i * 53 + 7)  % 70 - 10) * 0.0082; // y: -0.08 to +0.49
+      pos[i * 3 + 2] = 0;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    return g;
+  }, []);
+
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const mat = ref.current.material as THREE.PointsMaterial;
+    const t = clock.elapsedTime;
+    // Two overlapping sine waves give a natural, non-periodic shimmer.
+    mat.opacity = starIntensity * Math.max(0, 0.45 + Math.sin(t * 1.1) * 0.28 + Math.sin(t * 2.9) * 0.18);
+  });
+
+  if (starIntensity < 0.02) return null;
+  return (
+    <points ref={ref} geometry={geo} position={[-1.25, 1.55, -0.739]}>
+      <pointsMaterial color="#e8f4ff" size={0.0048} transparent opacity={starIntensity * 0.6} sizeAttenuation depthWrite={false} />
+    </points>
+  );
+}
 
 function Room({
   phase,
@@ -1853,23 +1959,35 @@ function Room({
         </group>
       </Hotspot>
 
+      <TwinklingStars starIntensity={look.stars} />
+
       {/* window light, room fill — both follow Sindhuli's hour */}
-      <ambientLight intensity={look.ambient * 0.6} />
-      <hemisphereLight args={[look.top, "#2a1c14", 0.5]} />
+      {/* Ambient only lifts the deepest shadows now; the window does the lighting. */}
+      <ambientLight intensity={look.ambient * 0.28} />
+      <hemisphereLight args={[look.top, "#2a1c14", 0.22]} />
+      {/* A real area light in the window opening: soft key light with a natural falloff. */}
+      <rectAreaLight
+        position={[-1.25, 1.55, -0.7]}
+        rotation={[0, Math.PI, 0]}
+        width={0.95}
+        height={0.85}
+        intensity={look.sunIntensity * 2}
+        color={look.sun}
+      />
       <directionalLight
         position={[-2.6 + arc.t * 1.2, 3.4, 0.8 - arc.t] as [number, number, number]}
         intensity={look.sunIntensity}
         color={look.sun}
         castShadow={quality === "high"}
         shadow-mapSize={[1024, 1024]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
-        shadow-camera-left={-3}
-        shadow-camera-right={3}
-        shadow-camera-top={3}
-        shadow-camera-bottom={-3}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.015}
+        shadow-camera-left={-2.4}
+        shadow-camera-right={2.4}
+        shadow-camera-top={2.4}
+        shadow-camera-bottom={-2.4}
         shadow-camera-near={0.5}
-        shadow-camera-far={9}
+        shadow-camera-far={8}
       />
       {/* cool rim from the window, to lift the character off the wall */}
       <directionalLight position={[-1.2, 2.2, -1.6]} intensity={0.3 + look.stars * 0.2} color="#9dc4ff" />
@@ -2274,9 +2392,14 @@ export default function StudioScene(props: StudioSceneProps) {
   return (
     <Canvas
       camera={{ position: CAMERA_HOME.toArray(), fov: 40, near: 0.05, far: 30 }}
-      dpr={quality === "high" ? [1, 1.75] : 1}
+      dpr={quality === "high" ? [1, 1.5] : 1}
       shadows={quality === "high"}
-      gl={{ antialias: quality === "high", powerPreference: "high-performance", toneMappingExposure: 1.06 }}
+      gl={{ antialias: quality === "high", powerPreference: "high-performance", toneMappingExposure: 1.0 }}
+      onCreated={({ gl }) => {
+        // AgX keeps the warm lamp light from clipping to orange.
+        gl.toneMapping = THREE.AgXToneMapping;
+        gl.shadowMap.type = THREE.PCFSoftShadowMap;
+      }}
       onPointerMissed={() => {
         document.body.style.cursor = "";
         hoveredRef.current = null;
@@ -2290,6 +2413,7 @@ export default function StudioScene(props: StudioSceneProps) {
         <StudioEnvironment warm={phase === "night" || phase === "evening"} />
         <ShadowSetup />
         <Room phase={phase} hour={hour} quality={quality} weather={weather} onTarget={onTarget} />
+        <DustMotes phase={phase} />
         <Monitor
           typing={!asking && !leaving && !sleeping}
           terminalText={terminalText}
@@ -2338,7 +2462,7 @@ export default function StudioScene(props: StudioSceneProps) {
           <ContactShadows position={[0, 0.006, 0.3]} scale={4.5} blur={2.2} far={1.8} opacity={0.55} resolution={256} color="#000000" />
         )}
         <CameraRig leaving={leaving} reduced={reduced} focus={focusRef} />
-        {quality === "high" && <PostFX />}
+        {quality === "high" && <PostFX phase={phase} />}
       </HoverContext.Provider>
     </Canvas>
   );

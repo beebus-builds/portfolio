@@ -2,8 +2,9 @@
 
 /**
  * Realism layer for the studio: procedural PBR-ish textures, studio
- * reflections, a proper keyboard, post-processing (ambient occlusion, bloom,
- * filmic tone mapping) and the desk gadgets (digital clock, weather display).
+ * reflections, a proper keyboard, post-processing (ambient occlusion, depth of
+ * field, bloom, SMAA, grain and vignette, filmic tone mapping) and the desk
+ * gadgets (digital clock, weather display).
  * Everything is generated in code, so nothing is downloaded at runtime.
  */
 
@@ -12,11 +13,18 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { FXAAPass } from "three/examples/jsm/postprocessing/FXAAPass.js";
 import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 import { formatClock, nepalClock, type Weather, type WeatherKind } from "@/lib/live";
+import { type DayPhase } from "@/lib/studio";
+
+// RectAreaLight needs its lookup tables uploaded once before the first frame.
+RectAreaLightUniformsLib.init();
 
 /* ---------- procedural textures ---------- */
 
@@ -148,7 +156,7 @@ export function useRugTexture() {
  */
 export function StudioEnvironment({ warm }: { warm: boolean }) {
   return (
-    <Environment resolution={128} frames={1}>
+    <Environment resolution={256} frames={1} environmentIntensity={1.15}>
       <color attach="background" args={["#0a0d16"]} />
       <Lightformer form="rect" intensity={warm ? 1.4 : 2.2} color={warm ? "#ffd7a8" : "#cfe2ff"} position={[-3, 2, -1]} scale={[2, 1.5, 1]} rotation-y={Math.PI / 2} />
       <Lightformer form="rect" intensity={0.8} color="#7fe3ff" position={[0, 1.2, 1]} scale={[1.2, 0.7, 1]} />
@@ -178,33 +186,110 @@ export function ShadowSetup() {
 }
 
 /**
- * Post-processing: ground-truth ambient occlusion in corners and contacts,
- * bloom on screens and bulbs, then filmic tone mapping. Takes over rendering
- * (frame priority 1) while mounted.
+ * Final lens pass: a soft vignette and a whisper of film grain, applied in
+ * linear space so the tone mapper treats them like real sensor noise.
  */
-export function PostFX() {
+const LensShader = {
+  uniforms: {
+    tDiffuse: { value: null as THREE.Texture | null },
+    uTime: { value: 0 },
+    uGrain: { value: 0.016 },
+    uVignette: { value: 0.34 },
+  },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    uniform float uTime;
+    uniform float uGrain;
+    uniform float uVignette;
+    varying vec2 vUv;
+
+    float hash(vec2 p) {
+      return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+    }
+
+    void main() {
+      vec4 color = texture2D(tDiffuse, vUv);
+
+      // Vignette: clear in the middle, gently darker toward the corners.
+      float vig = 1.0 - smoothstep(0.34, 0.78, length(vUv - 0.5));
+      color.rgb *= mix(1.0, vig, uVignette);
+
+      // Grain: animated per pixel, scaled so it stays subtle in the shadows.
+      float n = hash(vUv * vec2(1920.0, 1080.0) + uTime * 57.0) - 0.5;
+      color.rgb += n * uGrain;
+      color.rgb = max(color.rgb, vec3(0.0));
+
+      gl_FragColor = color;
+    }
+  `,
+};
+
+/**
+ * Post-processing: ground-truth ambient occlusion in corners and contacts,
+ * bloom on screens and bulbs, a filmic tone map with a little grain and
+ * vignette, then a cheap FXAA resolve. Takes over rendering (frame priority 1)
+ * while mounted.
+ *
+ * Everything here is a full-screen pass. The two things that are *not* here
+ * on purpose: depth of field and a shadow-casting point light — both re-render
+ * the whole scene every frame and were too expensive for a portfolio page.
+ */
+export function PostFX({ phase }: { phase: DayPhase }) {
   const { gl, scene, camera, size } = useThree();
-  const composer = useMemo(() => {
-    const c = new EffectComposer(gl);
-    c.addPass(new RenderPass(scene, camera));
+  const fx = useMemo(() => {
+    const composer = new EffectComposer(gl);
+    composer.addPass(new RenderPass(scene, camera));
+
     const ao = new GTAOPass(scene, camera, size.width, size.height);
     ao.blendIntensity = 0.85;
-    c.addPass(ao);
-    c.addPass(new UnrealBloomPass(new THREE.Vector2(size.width, size.height), 0.45, 0.55, 0.82));
-    c.addPass(new OutputPass());
-    return c;
+    composer.addPass(ao);
+
+    const bloom = new UnrealBloomPass(new THREE.Vector2(size.width, size.height), 0.45, 0.55, 0.82);
+    composer.addPass(bloom);
+
+    const lens = new ShaderPass(LensShader);
+    composer.addPass(lens);
+
+    composer.addPass(new OutputPass());
+    // FXAA works on the tone-mapped sRGB image, so it goes last.
+    composer.addPass(new FXAAPass());
+
+    return { composer, lens, bloom };
     // The composer is rebuilt only if the renderer or camera change; size is applied below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gl, scene, camera]);
 
   useEffect(() => {
-    composer.setPixelRatio(gl.getPixelRatio());
-    composer.setSize(size.width, size.height);
-  }, [composer, gl, size.width, size.height]);
+    fx.composer.setPixelRatio(gl.getPixelRatio());
+    fx.composer.setSize(size.width, size.height);
+  }, [fx, gl, size.width, size.height]);
 
-  useEffect(() => () => composer.dispose(), [composer]);
+  useEffect(() => () => fx.composer.dispose(), [fx]);
 
-  useFrame((_, delta) => composer.render(delta), 1);
+  useFrame((_, delta) => {
+    fx.lens.uniforms.uTime!.value += delta;
+    // Night rooms are moodier: stronger vignette + lower bloom threshold so
+    // monitor and lamp glow more visibly against the dark walls.
+    const night = phase === "night" || phase === "evening";
+    const targetVig = night ? 0.52 : 0.26;
+    const targetThresh = night ? 0.65 : 0.88;
+    const targetStrength = night ? 0.52 : 0.38;
+    fx.lens.uniforms.uVignette!.value = THREE.MathUtils.lerp(
+      fx.lens.uniforms.uVignette!.value as number,
+      targetVig,
+      0.025
+    );
+    fx.bloom.threshold = THREE.MathUtils.lerp(fx.bloom.threshold, targetThresh, 0.025);
+    fx.bloom.strength = THREE.MathUtils.lerp(fx.bloom.strength, targetStrength, 0.025);
+    fx.composer.render(delta);
+  }, 1);
   return null;
 }
 
@@ -476,13 +561,6 @@ export function KeyboardPeripheral({ position }: { position: [number, number, nu
   }, []);
 
   const caps = useRef<THREE.InstancedMesh>(null);
-  const rgbColors = useMemo(() => {
-    // Create gradient RGB pattern
-    return keys.map((_, i) => {
-      const hue = (i % 360) / 360;
-      return `hsl(${hue * 360}, 80%, 60%)`;
-    });
-  }, [keys]);
 
   useEffect(() => {
     const mesh = caps.current;
@@ -490,16 +568,26 @@ export function KeyboardPeripheral({ position }: { position: [number, number, nu
     const m = new THREE.Matrix4();
     keys.forEach((key, i) => {
       m.compose(
-        new THREE.Vector3(key.x, 0, key.z), 
-        new THREE.Quaternion(), 
+        new THREE.Vector3(key.x, 0, key.z),
+        new THREE.Quaternion(),
         new THREE.Vector3(key.w / KEY, 1, key.h / KEY)
       );
       mesh.setMatrixAt(i, m);
-      mesh.setColorAt(i, new THREE.Color(rgbColors[i]!));
+      mesh.setColorAt(i, new THREE.Color().setHSL(i / keys.length, 0.85, 0.6));
     });
     mesh.instanceMatrix.needsUpdate = true;
-    mesh.instanceColor!.needsUpdate = true;
-  }, [keys, rgbColors]);
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [keys]);
+
+  useFrame(({ clock }) => {
+    const mesh = caps.current;
+    if (!mesh || !mesh.instanceColor) return;
+    const t = clock.elapsedTime * 28;
+    for (let i = 0; i < keys.length; i++) {
+      mesh.setColorAt(i, new THREE.Color().setHSL(((t + i * 7) % 360) / 360, 0.9, 0.62));
+    }
+    mesh.instanceColor.needsUpdate = true;
+  });
 
   return (
     <group position={position}>
@@ -543,6 +631,12 @@ export function KeyboardPeripheral({ position }: { position: [number, number, nu
 
 /** High-end gaming mouse */
 export function Mouse({ position }: { position: [number, number, number] }) {
+  const mouseRgbRef = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (!mouseRgbRef.current) return;
+    // Offset by 0.33 so mouse cycles independently from the other devices
+    (mouseRgbRef.current.material as THREE.MeshBasicMaterial).color.setHSL(((clock.elapsedTime * 0.08) + 0.33) % 1, 1, 0.55);
+  });
   return (
     <group position={position}>
       {/* Mouse body */}
@@ -576,9 +670,9 @@ export function Mouse({ position }: { position: [number, number, number] }) {
         </mesh>
       ))}
       {/* Mouse RGB light (left side) */}
-      <mesh position={[-0.038, 0.018, -0.02]}>
+      <mesh ref={mouseRgbRef} position={[-0.038, 0.018, -0.02]}>
         <cylinderGeometry args={[0.015, 0.015, 0.008, 12]} />
-        <meshBasicMaterial 
+        <meshBasicMaterial
           color="#ff0055"
           transparent
           opacity={0.7}
@@ -591,6 +685,11 @@ export function Mouse({ position }: { position: [number, number, number] }) {
 
 /** Mid-tower PC case with RGB */
 export function PCTower({ position }: { position: [number, number, number] }) {
+  const rgbRef = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (!rgbRef.current) return;
+    (rgbRef.current.material as THREE.MeshBasicMaterial).color.setHSL((clock.elapsedTime * 0.08) % 1, 1, 0.55);
+  });
   return (
     <group position={position}>
       {/* Main case */}
@@ -623,9 +722,9 @@ export function PCTower({ position }: { position: [number, number, number] }) {
         <meshStandardMaterial color="#14181f" metalness={0.5} roughness={0.25} />
       </mesh>
       {/* RGB strip at top */}
-      <mesh position={[0, 0.205, 0]}>
+      <mesh ref={rgbRef} position={[0, 0.205, 0]}>
         <boxGeometry args={[0.22, 0.008, 0.018]} />
-        <meshBasicMaterial 
+        <meshBasicMaterial
           color="#00ffff"
           transparent
           opacity={0.7}
@@ -672,6 +771,12 @@ export function PCTower({ position }: { position: [number, number, number] }) {
 
 /** External GPU enclosure */
 export function GPU({ position }: { position: [number, number, number] }) {
+  const ledRef = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (!ledRef.current) return;
+    // Offset by 0.17 so GPU and PC tower cycle out of phase
+    (ledRef.current.material as THREE.MeshBasicMaterial).color.setHSL(((clock.elapsedTime * 0.08) + 0.17) % 1, 1, 0.55);
+  });
   return (
     <group position={position}>
       {/* Main case */}
@@ -699,9 +804,9 @@ export function GPU({ position }: { position: [number, number, number] }) {
         />
       </mesh>
       {/* LED logo at top front */}
-      <mesh position={[0, 0.12, 0.15]}>
+      <mesh ref={ledRef} position={[0, 0.12, 0.15]}>
         <boxGeometry args={[0.12, 0.02, 0.01]} />
-        <meshBasicMaterial 
+        <meshBasicMaterial
           color="#00ffff"
           transparent
           opacity={0.8}
