@@ -101,13 +101,13 @@ export const sitePages: Record<PageSlug, PageContent> = {
       {
         id: "flight",
         kicker: "The studio",
-        title: "Why the homepage is a studio",
+        title: "You're still in the room",
         blocks: [
           {
             kind: "prose",
             paragraphs: [
-              "The homepage is not a brochure — it is a place. You drop into my studio while I am coding, the music changes as the day goes on, and you get around by typing a command or taking me up on an offer to show you something. It is a slightly ridiculous idea, but it makes the portfolio memorable and it forces every piece of content to earn its place.",
-              "These classic pages are the quiet alternative. Same person, same work, no heavy 3D runtime required. Pick whichever suits the mood you are in.",
+              "The homepage is not a brochure — it is a place. You dropped into my studio while I was coding, and that poster on the wall is what you just walked through. This page is what's on the other side of the frame: the same desk, the same light, just unfolded so there's room to actually read.",
+              "Nothing here is a separate website bolted onto the 3D room. Scroll, and the room behind these words moves with you — it is the room, carried forward. Click any object out there and you'll land on another page built the same way: the bookshelf opens onto skills, the window onto the path that got me here, the lamp onto what I can do for you.",
             ],
           },
         ],

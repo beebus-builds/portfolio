@@ -26,12 +26,12 @@
   min-width: 0;
 }
 
-@media (min-width: 1024px) {
-  .page[data-stage] .page__grid {
-    grid-template-columns: minmax(0, 1.25fr) minmax(22rem, 1fr);
-    gap: var(--space-8);
-  }
-}
+/*
+ * A page with a 3D world (data-stage) no longer splits into a reading column
+ * beside a framed window — the room fills the whole screen, fixed behind
+ * everything, and the words float over it like captions. See the full-bleed
+ * stage rules near the end of this file.
+ */
 
 /* ---------- top bar ---------- */
 
@@ -389,6 +389,97 @@ html[data-reveal] .doc-section:not(.is-in) {
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: thin;
+  }
+}
+
+/* ---------- full-bleed stage: the room behind the words ---------- */
+
+/*
+ * Every rule here is deliberately more specific than the base .page__stage /
+ * .stage / .toc rules above (two selectors on .page[data-stage] instead of
+ * one), so it wins at every screen width without touching those defaults.
+ * The room becomes a fixed, full-viewport backdrop; the reading column
+ * floats over it as a frosted panel, so a page feels like a continuation of
+ * the studio instead of a separate document with a 3D widget bolted on.
+ */
+
+.page[data-stage] .page__grid {
+  position: relative;
+  z-index: 1;
+}
+
+.page[data-stage] .page__stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  height: 100dvh;
+  margin: 0;
+}
+
+.page[data-stage] .stage {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--surface-sunken);
+}
+
+.page[data-stage] .page-bar {
+  background: color-mix(in srgb, var(--bg) 58%, transparent);
+}
+
+.page[data-stage] .page__main {
+  max-width: var(--measure);
+  padding: var(--space-6);
+  margin-top: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-3);
+}
+
+/* The caption becomes a small corner credit instead of covering the words. */
+.page[data-stage] .stage__caption {
+  top: var(--space-5);
+  right: var(--space-5);
+  bottom: auto;
+  left: auto;
+  width: max-content;
+  max-width: 16rem;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface-sunken) 78%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+/* Contents becomes a compact floating overlay instead of a sidebar list. */
+.page[data-stage] .toc {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 2;
+  width: 15rem;
+  max-height: 38vh;
+  padding: var(--space-4);
+  overflow-y: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface-sunken) 84%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-3);
+}
+
+@media (max-width: 1023px) {
+  .page[data-stage] .toc {
+    display: none;
+  }
+
+  .page[data-stage] .stage__caption {
+    display: none;
   }
 }
 

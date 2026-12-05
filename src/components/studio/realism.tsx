@@ -8,7 +8,7 @@
  * Everything is generated in code, so nothing is downloaded at runtime.
  */
 
-import { Environment, Lightformer, RoundedBox } from "@react-three/drei";
+import { Environment, RoundedBox } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -151,18 +151,18 @@ export function useRugTexture() {
 /* ---------- lighting ---------- */
 
 /**
- * Reflections for glossy surfaces (monitor, mug, metal) from a small studio
- * of light panels rendered once into an environment map. No HDR download.
+ * Reflections for glossy surfaces (monitor, mug, metal) from a real
+ * photographed studio HDRI (Poly Haven, CC0) instead of a few baked light
+ * panels — every reflective material in the room (glass, metal legs, the
+ * mug's glaze, the PC's tempered-glass panel) now catches genuine, richly
+ * detailed surroundings rather than three flat rectangles.
+ *
+ * `background={false}` keeps it out of the visible backdrop: the window sky
+ * texture and the scene's own time-of-day background colour still own what
+ * the visitor actually sees. This is lighting for reflections only.
  */
 export function StudioEnvironment({ warm }: { warm: boolean }) {
-  return (
-    <Environment resolution={256} frames={1} environmentIntensity={1.15}>
-      <color attach="background" args={["#0a0d16"]} />
-      <Lightformer form="rect" intensity={warm ? 1.4 : 2.2} color={warm ? "#ffd7a8" : "#cfe2ff"} position={[-3, 2, -1]} scale={[2, 1.5, 1]} rotation-y={Math.PI / 2} />
-      <Lightformer form="rect" intensity={0.8} color="#7fe3ff" position={[0, 1.2, 1]} scale={[1.2, 0.7, 1]} />
-      <Lightformer form="ring" intensity={1.2} color="#ffcf8a" position={[2, 3, 2]} scale={1.5} />
-    </Environment>
-  );
+  return <Environment files="/hdri/studio.hdr" background={false} environmentIntensity={warm ? 0.6 : 0.85} />;
 }
 
 /** Every mesh casts and receives shadows, except unlit screens and labels. */

@@ -2,7 +2,7 @@
 
 import { ContactShadows, Html, PerformanceMonitor, RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, Suspense, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { isClockGlance, nepalClock, type Weather, type WeatherKind } from "@/lib/live";
 import { HOME_HOUR, type DayPhase, type MediaItem } from "@/lib/studio";
@@ -15,19 +15,7 @@ import {
   MONITOR_SCREEN_H,
   MONITOR_SCREEN_W,
 } from "./monitorGeometry";
-import {
-  brushedMetal,
-  brushedMetalRoughness,
-  deskTexture,
-  fabricBump,
-  floorRoughness,
-  floorTexture,
-  paperTexture,
-  plasterBump,
-  plasterTexture,
-  rugTexture,
-  softDisc,
-} from "./textures";
+import { brushedMetal, brushedMetalRoughness, paperTexture, softDisc, usePbrMaterial } from "./textures";
 
 /** What a click on something in the room means. */
 export type SceneTarget =
@@ -814,9 +802,9 @@ function Character({
   focusRef?: React.RefObject<THREE.Vector3 | null>;
 }) {
   const rig = useRef<THREE.Group>(null);
-  const fabric = fabricBump();
+  const fabric = usePbrMaterial("fabric", [4, 4]);
   /** Knitted cotton, shared by every piece of the hoodie. */
-  const hoodie = { color: HOODIE, roughness: 0.9, bumpMap: fabric, bumpScale: 0.004 };
+  const hoodie = { color: HOODIE, map: fabric.map, normalMap: fabric.normalMap, roughnessMap: fabric.roughnessMap };
   const torso = useRef<THREE.Group>(null);
   const head = useRef<THREE.Group>(null);
   const chair = useRef<THREE.Group>(null);
@@ -1162,10 +1150,10 @@ function Character({
       {/* the chair stays in the room, whether or not he is sitting in it */}
       <group ref={chair}>
       <RoundedBox args={[0.46, 0.06, 0.44]} radius={0.02} smoothness={3} position={[0, 0.46, 0]} castShadow>
-        <meshStandardMaterial color="#232a3a" bumpMap={fabric} bumpScale={0.006} roughness={0.85} />
+        <meshStandardMaterial color="#232a3a" map={fabric.map} normalMap={fabric.normalMap} roughnessMap={fabric.roughnessMap} />
       </RoundedBox>
       <RoundedBox args={[0.44, 0.48, 0.05]} radius={0.02} smoothness={3} position={[0, 0.74, 0.21]} rotation={[0.06, 0, 0]} castShadow>
-        <meshStandardMaterial color="#232a3a" bumpMap={fabric} bumpScale={0.006} roughness={0.85} />
+        <meshStandardMaterial color="#232a3a" map={fabric.map} normalMap={fabric.normalMap} roughnessMap={fabric.roughnessMap} />
       </RoundedBox>
       <mesh position={[0, 0.23, 0]}>
         <cylinderGeometry args={[0.025, 0.025, 0.42, 10]} />
@@ -1591,18 +1579,16 @@ function Room({
   const arc = useMemo(() => orbArc(minute / 60), [minute]);
   const wall = phase === "night" ? "#1b2233" : "#2a3247";
 
-  // Real materials, painted procedurally: boards underfoot, walnut on the
-  // desk, plaster on the walls, wool under the chair.
-  const boards = floorTexture();
-  const boardsRough = floorRoughness();
-  const walnut = deskTexture();
-  const plaster = plasterTexture();
-  const plasterRelief = plasterBump();
-  const wool = rugTexture();
+  // Real photographed materials: boards underfoot, walnut on the desk,
+  // plaster on the walls, wool under the chair, linen for the fabric.
+  const floor = usePbrMaterial("floor", [3, 2.5]);
+  const desk = usePbrMaterial("desk", [1.8, 0.85]);
+  const wallPbr = usePbrMaterial("wall", [3, 2]);
+  const rug = usePbrMaterial("rug", [1.4, 1.4]);
+  const fabric = usePbrMaterial("fabric", [4, 4]);
   const paper = paperTexture();
   const metal = brushedMetal();
   const metalRough = brushedMetalRoughness();
-  const fabric = fabricBump();
 
   const night = phase === "night" || phase === "evening";
 
@@ -1611,30 +1597,28 @@ function Room({
       {/* floor, rug, walls */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0.5]} receiveShadow>
         <planeGeometry args={[6, 5]} />
-        <meshStandardMaterial map={boards} roughnessMap={boardsRough} metalness={0.05} roughness={0.9} />
+        <meshStandardMaterial map={floor.map} normalMap={floor.normalMap} roughnessMap={floor.roughnessMap} metalness={0.05} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.1, 0.006, 0.75]} receiveShadow>
         <circleGeometry args={[1.05, 56]} />
-        <meshStandardMaterial map={wool} roughness={1} metalness={0} />
+        <meshStandardMaterial map={rug.map} normalMap={rug.normalMap} roughnessMap={rug.roughnessMap} metalness={0} />
       </mesh>
       <mesh position={[0, 1.6, -0.75]} receiveShadow>
         <planeGeometry args={[6, 3.2]} />
         <meshStandardMaterial
-          map={plaster}
-          bumpMap={plasterRelief}
-          bumpScale={0.014}
+          map={wallPbr.map}
+          normalMap={wallPbr.normalMap}
+          roughnessMap={wallPbr.roughnessMap}
           color={wall}
-          roughness={0.97}
         />
       </mesh>
       <mesh position={[-2.2, 1.6, 0.6]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
         <planeGeometry args={[3, 3.2]} />
         <meshStandardMaterial
-          map={plaster}
-          bumpMap={plasterRelief}
-          bumpScale={0.014}
+          map={wallPbr.map}
+          normalMap={wallPbr.normalMap}
+          roughnessMap={wallPbr.roughnessMap}
           color={wall}
-          roughness={0.97}
         />
       </mesh>
 
@@ -1700,9 +1684,9 @@ function Room({
               <boxGeometry args={[0.24, 1.06, 0.05]} />
               <meshStandardMaterial
                 color="#3c4a70"
-                bumpMap={fabric}
-                bumpScale={0.02}
-                roughness={0.95}
+                map={fabric.map}
+                normalMap={fabric.normalMap}
+                roughnessMap={fabric.roughnessMap}
               />
             </mesh>
           ))}
@@ -1780,16 +1764,16 @@ function Room({
         castShadow
         receiveShadow
       >
-        <meshStandardMaterial map={walnut} roughness={0.42} metalness={0.06} />
+        <meshStandardMaterial map={desk.map} normalMap={desk.normalMap} roughnessMap={desk.roughnessMap} metalness={0.06} />
       </RoundedBox>
       {/* apron and cable channel under the top */}
       <mesh position={[0, DESK_TOP - 0.075, 0.405]}>
         <boxGeometry args={[1.72, 0.06, 0.025]} />
-        <meshStandardMaterial map={walnut} roughness={0.55} />
+        <meshStandardMaterial map={desk.map} normalMap={desk.normalMap} roughnessMap={desk.roughnessMap} />
       </mesh>
       <mesh position={[0, DESK_TOP - 0.075, -0.405]}>
         <boxGeometry args={[1.72, 0.06, 0.025]} />
-        <meshStandardMaterial map={walnut} roughness={0.55} />
+        <meshStandardMaterial map={desk.map} normalMap={desk.normalMap} roughnessMap={desk.roughnessMap} />
       </mesh>
       {[
         [-0.85, -0.38],
@@ -2410,9 +2394,18 @@ export default function StudioScene(props: StudioSceneProps) {
       <fog attach="fog" args={[bg, fog[0], fog[1]]} />
       <PerformanceMonitor onDecline={() => setQuality("low")} onIncline={() => setQuality("high")} flipflops={2} onFallback={() => setQuality("low")} />
       <HoverContext.Provider value={hoverApi}>
-        <StudioEnvironment warm={phase === "night" || phase === "evening"} />
+        {/*
+         * The real HDRI and the room's photographed PBR materials (desk,
+         * floor, walls, rug, fabric) load asynchronously — Suspense catches
+         * that instead of leaving the whole scene hung on nothing while
+         * they fetch. fallback={null} just shows an empty canvas for a
+         * frame or two rather than blocking the page.
+         */}
+        <Suspense fallback={null}>
+          <StudioEnvironment warm={phase === "night" || phase === "evening"} />
+          <Room phase={phase} hour={hour} quality={quality} weather={weather} onTarget={onTarget} />
+        </Suspense>
         <ShadowSetup />
-        <Room phase={phase} hour={hour} quality={quality} weather={weather} onTarget={onTarget} />
         <DustMotes phase={phase} />
         <Monitor
           typing={!asking && !leaving && !sleeping}
@@ -2429,22 +2422,24 @@ export default function StudioScene(props: StudioSceneProps) {
         <Hotspot spot="coffee" label={coffeeLevel > 0 ? "Take a sip ☕" : "Refill ☕"} labelAt={[0.42, 1.0, 0.22]} onSelect={() => onTarget({ kind: "coffee" })}>
           <Mug mugRef={mugRef} level={coffeeLevel} />
         </Hotspot>
-        <Character
-          musicBpm={musicBpm}
-          sipCount={sipCount}
-          asking={asking}
-          mugRef={mugRef}
-          lookRef={lookRef}
-          sleeping={sleeping}
-          away={away}
-          commute={commute}
-          roamToken={roamToken}
-          quip={quip}
-          onWalk={() => onTarget({ kind: "character" })}
-          focusRef={focusRef}
-          onDoor={onDoor}
-          onSeated={onSeated}
-        />
+        <Suspense fallback={null}>
+          <Character
+            musicBpm={musicBpm}
+            sipCount={sipCount}
+            asking={asking}
+            mugRef={mugRef}
+            lookRef={lookRef}
+            sleeping={sleeping}
+            away={away}
+            commute={commute}
+            roamToken={roamToken}
+            quip={quip}
+            onWalk={() => onTarget({ kind: "character" })}
+            focusRef={focusRef}
+            onDoor={onDoor}
+            onSeated={onSeated}
+          />
+        </Suspense>
         <Hotspot spot="clock" label="Wall clock ↗" labelAt={[0.12, 2.5, -0.7]} onSelect={() => onTarget({ kind: "clock" })}>
           <WallClock />
         </Hotspot>

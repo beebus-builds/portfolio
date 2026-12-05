@@ -1,13 +1,16 @@
 /**
- * Procedural material maps for the studio.
+ * Material maps for the studio.
  *
- * The room has no downloaded assets: every surface is painted into an
- * offscreen canvas once and cached, then handed to three as a texture. Colour
- * maps are sRGB; the grayscale maps (roughness, bump) stay linear so the light
- * responds to them correctly.
+ * Small details (metal, paper, soft particles) stay procedural: painted into
+ * an offscreen canvas once and cached, then handed to three as a texture.
+ * Colour maps are sRGB; the grayscale maps (roughness, bump) stay linear so
+ * the light responds to them correctly. The large, light-catching surfaces —
+ * desk, floor, walls, rug, fabric — load real photographed PBR scans instead
+ * (see `usePbrMaterial` below) for genuine grain, weave and reflectance.
  */
 
 import * as THREE from "three";
+import { useTexture } from "@react-three/drei";
 
 const cache = new Map<string, THREE.Texture>();
 
@@ -49,6 +52,44 @@ function memo(key: string, make: () => THREE.Texture) {
   const made = make();
   cache.set(key, made);
   return made;
+}
+
+/* ---------- real-world PBR materials ---------- */
+
+/**
+ * A handful of surfaces (desk, floor, walls, rug, fabric) use real photographed
+ * material scans instead of the procedural canvas paint above — CC0 texture
+ * sets from Poly Haven, re-compressed to WebP and channel-packed (AO in the
+ * red channel, roughness in green of one `orm.webp`) to keep the download
+ * small. `aoMap` is deliberately left unbound: the scene's GTAOPass already
+ * computes real-time ambient occlusion, so a second, static AO layer would
+ * only fight it.
+ */
+export type PbrSet = {
+  map: THREE.Texture;
+  normalMap: THREE.Texture;
+  roughnessMap: THREE.Texture;
+};
+
+const PBR_NAMES = ["desk", "floor", "wall", "rug", "fabric"] as const;
+export type PbrName = (typeof PBR_NAMES)[number];
+
+/** Loads one of the real material sets and applies the given tiling. */
+export function usePbrMaterial(name: PbrName, repeat: [number, number] = [1, 1]): PbrSet {
+  const base = `/textures/${name}`;
+  const { diff, nor, orm } = useTexture({
+    diff: `${base}/diff.webp`,
+    nor: `${base}/nor.webp`,
+    orm: `${base}/orm.webp`,
+  });
+  diff.colorSpace = THREE.SRGBColorSpace;
+  for (const texture of [diff, nor, orm]) {
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(repeat[0], repeat[1]);
+    texture.anisotropy = 8;
+    texture.needsUpdate = true;
+  }
+  return { map: diff, normalMap: nor, roughnessMap: orm };
 }
 
 /* ---------- floorboards ---------- */
