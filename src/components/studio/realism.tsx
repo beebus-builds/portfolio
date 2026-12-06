@@ -161,8 +161,9 @@ export function useRugTexture() {
  * texture and the scene's own time-of-day background colour still own what
  * the visitor actually sees. This is lighting for reflections only.
  */
-export function StudioEnvironment({ warm }: { warm: boolean }) {
-  return <Environment files="/hdri/studio.hdr" background={false} environmentIntensity={warm ? 0.6 : 0.85} />;
+export function StudioEnvironment({ warm, dim = false }: { warm: boolean; dim?: boolean }) {
+  // `dim`: lights off, curtains drawn. A trace of bounce light keeps shapes readable.
+  return <Environment files="/hdri/studio.hdr" background={false} environmentIntensity={dim ? 0.05 : warm ? 0.6 : 0.85} />;
 }
 
 /** Every mesh casts and receives shadows, except unlit screens and labels. */

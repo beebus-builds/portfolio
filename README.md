@@ -29,12 +29,22 @@ npm run dev            # http://localhost:3002
 
 ### Environment variables
 
-| Variable       | Purpose                                             |
-| -------------- | --------------------------------------------------- |
-| `DATABASE_URL` | Neon Postgres connection string (required for APIs) |
-| `ADMIN_TOKEN`  | Bearer token for the `/admin` message inbox         |
+| Variable             | Purpose                                                                 |
+| -------------------- | ----------------------------------------------------------------------- |
+| `DATABASE_URL`       | Neon Postgres connection string (contact inbox, guestbook, presence)    |
+| `ADMIN_TOKEN`        | Bearer token for the `/admin` inbox and guestbook moderation            |
+| `OPENROUTER_API_KEY` | Lets the character answer questions with a model (local fallback without it) |
 
 Tables are created on first request — no manual migrations needed for local dev.
+
+### Studio extras
+
+- **Ask Bibash** (`💬` in the dock, or `/`): questions go to `/api/ask`; the character turns round, thinks, and answers in a speech bubble. Optional voice input and spoken replies use the browser's own speech APIs.
+- **Head tracking** (`🙂`): opt-in webcam parallax. MediaPipe's face detector runs on the device; the wasm loads from jsDelivr pinned to the installed `@mediapipe/tasks-vision` version (a test keeps the two in step), the model is `public/models/blaze_face_short_range.tflite`.
+- **Presence**: `/api/presence` heartbeats show other visitors as fireflies. Shared through Postgres when `DATABASE_URL` is set, per-instance memory otherwise. Only hashed per-tab ids are stored.
+- **Guestbook**: the corkboard on the side wall. `GET`/`POST /api/guestbook`; remove a note with `DELETE /api/guestbook?id=<id>` and `Authorization: Bearer $ADMIN_TOKEN`.
+- **Lights off**: the lights button closes the curtains and turns the cursor into a flashlight that reveals five notes in UV ink.
+- **Sound** (`🔇`): a procedural, spatial soundscape: room tone, keyboard, clock, PC hum, and Sindhuli's real weather outside the window.
 
 ## Scripts
 

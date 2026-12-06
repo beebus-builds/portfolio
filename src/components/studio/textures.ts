@@ -71,8 +71,7 @@ export type PbrSet = {
   roughnessMap: THREE.Texture;
 };
 
-const PBR_NAMES = ["desk", "floor", "wall", "rug", "fabric"] as const;
-export type PbrName = (typeof PBR_NAMES)[number];
+export type PbrName = "desk" | "floor" | "wall" | "rug" | "fabric";
 
 /** Loads one of the real material sets and applies the given tiling. */
 export function usePbrMaterial(name: PbrName, repeat: [number, number] = [1, 1]): PbrSet {

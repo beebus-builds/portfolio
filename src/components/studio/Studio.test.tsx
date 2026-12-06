@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), prefetch: vi.fn() }) }));
 // The WebGL scene is out of scope here; this test covers the no-WebGL fallback.
@@ -24,8 +24,13 @@ describe("Studio", () => {
 
     expect(screen.getByText(/Bibash is at the desk/)).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
-    // The only control in the room chrome is the lights toggle.
-    expect(screen.queryAllByRole("button")).toHaveLength(1);
+    // Without WebGL the room chrome keeps what still works: the chat, the
+    // guestbook and the lights. Sound and head tracking need the 3D room.
+    expect(screen.queryAllByRole("button").map((b) => b.textContent)).toEqual([
+      "💬 ask Bibash",
+      "📌 guestbook",
+      "◐ lights live",
+    ]);
     expect(screen.getByRole("button", { name: "Toggle the room lights" })).toBeTruthy();
     expect(screen.queryByText(/Now playing/)).toBeNull();
     expect(screen.queryByText(/Coffee/)).toBeNull();
@@ -35,5 +40,18 @@ describe("Studio", () => {
     expect(nav.querySelectorAll("a").length).toBe(9); // 8 rooms + 1 summary + lights button is not a link
     expect(screen.getByText("Projects").closest("a")?.getAttribute("href")).toBe("/projects");
     expect(screen.getByText("Summary").closest("a")?.getAttribute("href")).toBe("/summary");
+  });
+
+  it("opens the chat with Bibash and the guestbook from the dock", () => {
+    render(<Studio />);
+
+    fireEvent.click(screen.getByRole("button", { name: "💬 ask Bibash" }));
+    expect(screen.getByRole("dialog", { name: "Ask Bibash" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Your question" })).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Your question" }), { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Ask Bibash" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "📌 guestbook" }));
+    expect(screen.getByRole("dialog", { name: "The guestbook" })).toBeTruthy();
   });
 });

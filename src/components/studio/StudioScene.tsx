@@ -4,9 +4,13 @@ import { ContactShadows, Html, PerformanceMonitor, RoundedBox } from "@react-thr
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { createContext, Suspense, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
+import type { Ambience } from "@/lib/ambience";
+import type { HeadPose } from "@/lib/headTracking";
 import { isClockGlance, nepalClock, type Weather, type WeatherKind } from "@/lib/live";
+import type { Visitor } from "@/lib/presence";
 import { HOME_HOUR, type DayPhase, type MediaItem } from "@/lib/studio";
 import { DeskClock, KeyboardPeripheral, Mouse, PCTower, PostFX, ShadowSetup, StudioEnvironment, GPU, MonitorArms, WeatherStation } from "./realism";
+import { Corkboard, CORKBOARD_POSITION, Fireflies, ListenerSync, PointerProbe, Torch, TypedText, type BoardNote } from "./extras";
 import MonitorMedia from "./MonitorMedia";
 import MonitorBrowser from "./MonitorBrowser";
 import {
@@ -26,7 +30,11 @@ export type SceneTarget =
   | { kind: "browser" }
   | { kind: "character" }
   | { kind: "weather" }
-  | { kind: "clock" };
+  | { kind: "clock" }
+  | { kind: "guestbook" };
+
+/** What Bibash is doing in a conversation with the visitor. */
+export type Attention = "listening" | "thinking" | "talking";
 
 export type StudioSceneProps = {
   phase: DayPhase;
@@ -69,6 +77,29 @@ export type StudioSceneProps = {
   onDoor?: () => void;
   /** Fired when the walk back has sat him down again. */
   onSeated?: () => void;
+  /** The visitor is talking to Bibash: he turns to face them. */
+  attention?: Attention | null;
+  /** Lights off: curtains drawn, room dark, the cursor is a flashlight. */
+  blackout?: boolean;
+  /** Notes found with the flashlight so far. */
+  secretsFound?: string[];
+  onSecret?: (id: string) => void;
+  /** Webcam head position: the camera moves with the visitor's head. */
+  headRef?: React.RefObject<HeadPose | null>;
+  /** Everyone else in the room right now. */
+  visitors?: Visitor[];
+  /** Updated every frame with the point in the room under the cursor. */
+  pointerRef?: React.RefObject<[number, number, number] | null>;
+  /** Sticky notes on the corkboard. */
+  guestNotes?: BoardNote[];
+  /** The soundscape, which listens from the camera. */
+  audioRef?: React.RefObject<Ambience | null>;
+  /**
+   * The GPU dropped the WebGL context — on some drivers Chromium then kills
+   * the GPU process rather than recovering, so the room can never come back
+   * on its own and the page has to say so.
+   */
+  onContextLost?: () => void;
 };
 
 /* ---------- layout constants (metres, y up, the character faces -z) ---------- */
@@ -129,6 +160,7 @@ const SPOT_LOOK: Record<string, [number, number, number]> = {
   contact: [-0.45, 0.78, 0.18],
   coffee: [0.42, 0.82, 0.22],
   character: [0.25, 1.35, 0.55],
+  guestbook: CORKBOARD_POSITION,
 };
 
 /** The order the intro light visits the objects. */
@@ -776,6 +808,7 @@ function Character({
   onDoor,
   onSeated,
   focusRef,
+  attention = null,
 }: {
   musicBpm: number | null;
   sipCount: number;
@@ -800,6 +833,8 @@ function Character({
   onSeated?: () => void;
   /** The camera follows this point (Bibash's head) while he is on the move. */
   focusRef?: React.RefObject<THREE.Vector3 | null>;
+  /** In conversation with the visitor: listening, thinking or answering. */
+  attention?: Attention | null;
 }) {
   const rig = useRef<THREE.Group>(null);
   const fabric = usePbrMaterial("fabric", [4, 4]);
@@ -815,6 +850,7 @@ function Character({
   const lastSip = useRef(sipCount);
   const pendingSip = useRef(false);
   const eyes = useRef<THREE.Mesh[]>([]);
+  const mouth = useRef<THREE.Mesh>(null);
   const nextBlink = useRef(2);
 
   /* ---------- locomotion ---------- */
@@ -885,7 +921,7 @@ function Character({
     }
   }
 
-  useFrame(({ clock, pointer }, delta) => {
+  useFrame(({ clock, pointer, camera }, delta) => {
     const t = clock.elapsedTime;
     const group = rig.current;
     if (!group || !head.current || !torso.current) return;
@@ -945,7 +981,8 @@ function Character({
     stand.current += ((seated ? 0 : 1) - stand.current) * (1 - Math.exp(-delta * 5));
 
     // The chair swivels to greet the visitor while he is sitting in it.
-    const chairYaw = seated ? (asking ? -0.85 : Math.sin(t * 0.25) * 0.03) : heading.current;
+    const facing = asking || !!attention;
+    const chairYaw = seated ? (facing ? -0.85 : Math.sin(t * 0.25) * 0.03) : heading.current;
     group.rotation.y += (chairYaw - group.rotation.y) * (1 - Math.exp(-delta * (seated ? 3 : 7)));
     group.updateMatrixWorld();
 
@@ -981,7 +1018,7 @@ function Character({
     for (const eye of eyes.current) if (eye) eye.scale.y = lid;
 
     // Start a queued sip only while facing the desk.
-    if (pendingSip.current && !asking && sipStart.current === null) {
+    if (pendingSip.current && !asking && !attention && sipStart.current === null) {
       pendingSip.current = false;
       sipStart.current = t;
     }
@@ -1024,6 +1061,18 @@ function Character({
       scratch.targetR.set(0.32 + Math.sin(t * 9) * 0.06, 1.42, -0.1);
       headYaw = -0.95;
       headPitch = 0.1;
+    } else if (attention && seated) {
+      // Turned round in the chair, hands on the knees, talking to the visitor.
+      scratch.targetL.set(-0.13, 0.6, -0.3);
+      if (attention === "thinking") {
+        // Hand on the chin while the answer comes together.
+        scratch.targetR.set(0.04, 1.1, -0.17 + Math.sin(torso.current.rotation.x) * 0.68);
+      } else if (attention === "talking") {
+        // Explaining something, the right hand moving with the words.
+        scratch.targetR.set(0.24 + Math.sin(t * 2.7) * 0.05, 0.86 + Math.sin(t * 4.1) * 0.05, -0.27 + Math.cos(t * 2.2) * 0.03);
+      } else {
+        scratch.targetR.set(0.13, 0.6, -0.3);
+      }
     } else if (sipping) {
       // reach → lift → drink → lower → back to the keys
       const grip = toRig(MUG_GRIP, scratch.world);
@@ -1048,11 +1097,11 @@ function Character({
     }
 
     hands.l.lerp(scratch.targetL, k);
-    hands.r.lerp(scratch.targetR, asking ? 1 - Math.exp(-delta * 14) : k);
+    hands.r.lerp(scratch.targetR, asking ? 1 - Math.exp(-delta * 14) : attention === "talking" ? 1 - Math.exp(-delta * 6) : k);
 
     // Upper body: lean in to type, sit back to talk, stand up straight to walk.
     // The torso pivots at the hips, so carry the shoulders and head with it.
-    const lean = seated ? (asking ? 0.02 : sleeping ? -0.42 : -0.08) : 0.02;
+    const lean = seated ? (facing ? 0.02 : sleeping ? -0.42 : -0.08) : 0.02;
     torso.current.rotation.x += (lean - torso.current.rotation.x) * k;
     const bounce = musicBpm ? Math.abs(Math.sin(t * (musicBpm / 60) * Math.PI)) * 0.006 : 0;
     const torsoHeight = THREE.MathUtils.lerp(0.52, 0.61, stand.current);
@@ -1079,7 +1128,17 @@ function Character({
       headYaw = 0;
       headPitch = 0.55;
     }
-    if (lookAt && !sipping && !asking && !sleeping) {
+    if (attention && !asking) {
+      // Eye contact: look at the visitor, wherever they are viewing from.
+      const target = group.worldToLocal(scratch.look.copy(camera.position));
+      const dx = target.x - head.current.position.x;
+      const dy = target.y - head.current.position.y;
+      const dz = target.z - head.current.position.z;
+      headYaw = THREE.MathUtils.clamp(Math.atan2(-dx, -dz), -1.1, 1.1) + (attention === "thinking" ? 0.18 : 0);
+      headPitch =
+        THREE.MathUtils.clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.4, 0.4) +
+        (attention === "thinking" ? 0.16 : attention === "talking" ? Math.sin(t * 5.3) * 0.035 : Math.sin(t * 1.3) * 0.02);
+    } else if (lookAt && !sipping && !asking && !sleeping) {
       const target = group.worldToLocal(scratch.look.set(...lookAt));
       const dx = target.x - head.current.position.x;
       const dy = target.y - head.current.position.y;
@@ -1122,6 +1181,13 @@ function Character({
     head.current.rotation.y += (headYaw - head.current.rotation.y) * (1 - Math.exp(-delta * 4));
 
     if (cups.current) cups.current.emissiveIntensity = musicBpm ? 1.4 + Math.sin(t * 6) * 0.4 : 0.15;
+
+    // Talking: the mouth opens and closes in syllable-sized beats.
+    if (mouth.current) {
+      const open = attention === "talking" ? 0.2 + Math.abs(Math.sin(t * 13)) * (0.55 + Math.sin(t * 2.9) * 0.25) : 0;
+      mouth.current.scale.y += (Math.max(0.05, open) - mouth.current.scale.y) * (1 - Math.exp(-delta * 18));
+      mouth.current.visible = mouth.current.scale.y > 0.07;
+    }
   });
 
   const setPart = (name: string) => (mesh: THREE.Mesh | null) => {
@@ -1142,8 +1208,8 @@ function Character({
     <group ref={rig} position={SEAT.toArray()}>
       {quip && (
         <Html center position={[0, 1.64, -0.02]} style={{ pointerEvents: "none" }} zIndexRange={[30, 10]}>
-          <span className="studio__quip" role="status">
-            {quip}
+          <span className={quip.length > 70 ? "studio__quip studio__quip--long" : "studio__quip"} role="status">
+            <TypedText key={quip} text={quip} />
           </span>
         </Html>
       )}
@@ -1261,6 +1327,11 @@ function Character({
           <mesh position={[0, -0.06, -0.103]} rotation={[0, 0, Math.PI]}>
             <torusGeometry args={[0.022, 0.004, 6, 12, Math.PI]} />
             <meshStandardMaterial color="#8a4b3b" />
+          </mesh>
+          {/* the inside of the mouth, opened while he talks */}
+          <mesh ref={mouth} position={[0, -0.064, -0.104]} scale={[1, 0.05, 0.45]} visible={false}>
+            <sphereGeometry args={[0.017, 12, 8]} />
+            <meshStandardMaterial color="#3a1515" roughness={0.85} />
           </mesh>
           {/* headphones */}
           <mesh position={[0, 0.01, 0.005]}>
@@ -1564,12 +1635,15 @@ function Room({
   quality,
   weather,
   onTarget,
+  blackout = false,
 }: {
   phase: DayPhase;
   hour: number;
   quality: "high" | "low";
   weather?: Weather | null;
   onTarget: (target: SceneTarget) => void;
+  /** Lights off: the curtains draw shut and only the screens glow. */
+  blackout?: boolean;
 }) {
   const sky = useSkyTexture(hour);
   const poster = usePosterTexture();
@@ -1591,6 +1665,26 @@ function Room({
   const metalRough = brushedMetalRoughness();
 
   const night = phase === "night" || phase === "evening";
+
+  // Lights off is instant (it's a switch); the curtains take a moment to draw,
+  // and the daylight through the window fades as they close.
+  const curtains = useRef<(THREE.Mesh | null)[]>([]);
+  const windowLight = useRef<THREE.RectAreaLight>(null);
+  const sunLight = useRef<THREE.DirectionalLight>(null);
+  const drawn = useRef(blackout ? 1 : 0);
+  const dim = blackout ? 0.1 : 1;
+  useFrame((_, delta) => {
+    drawn.current += ((blackout ? 1 : 0) - drawn.current) * (1 - Math.exp(-delta * 2.4));
+    const c = drawn.current;
+    curtains.current.forEach((mesh, i) => {
+      if (!mesh) return;
+      const side = i === 0 ? -1 : 1;
+      mesh.position.x = side * THREE.MathUtils.lerp(0.6, 0.245, c);
+      mesh.scale.x = THREE.MathUtils.lerp(1, 2.05, c);
+    });
+    if (windowLight.current) windowLight.current.intensity = look.sunIntensity * 2 * (1 - 0.95 * c);
+    if (sunLight.current) sunLight.current.intensity = look.sunIntensity * (1 - 0.92 * c);
+  });
 
   return (
     <>
@@ -1679,8 +1773,15 @@ function Room({
             <cylinderGeometry args={[0.012, 0.012, 1.5, 12]} />
             <meshStandardMaterial color="#2a2f3c" metalness={0.8} roughness={0.35} />
           </mesh>
-          {[-0.6, 0.6].map((x) => (
-            <mesh key={x} position={[x, 0.02, 0.1]} castShadow>
+          {[-0.6, 0.6].map((x, i) => (
+            <mesh
+              key={x}
+              ref={(mesh) => {
+                curtains.current[i] = mesh;
+              }}
+              position={[x, 0.02, 0.1]}
+              castShadow
+            >
               <boxGeometry args={[0.24, 1.06, 0.05]} />
               <meshStandardMaterial
                 color="#3c4a70"
@@ -1903,13 +2004,13 @@ function Room({
               <meshStandardMaterial
                 color="#fff3d6"
                 emissive="#ffdca8"
-                emissiveIntensity={night ? 1.6 : 0.3}
+                emissiveIntensity={blackout ? 0 : night ? 1.6 : 0.3}
                 toneMapped={false}
               />
             </mesh>
             <pointLight
               position={[0, -0.06, 0.02]}
-              intensity={night ? 1 : 0.35}
+              intensity={blackout ? 0 : night ? 1 : 0.35}
               distance={1.7}
               color="#ffcf8a"
               castShadow={false}
@@ -1947,10 +2048,11 @@ function Room({
 
       {/* window light, room fill — both follow Sindhuli's hour */}
       {/* Ambient only lifts the deepest shadows now; the window does the lighting. */}
-      <ambientLight intensity={look.ambient * 0.28} />
-      <hemisphereLight args={[look.top, "#2a1c14", 0.22]} />
+      <ambientLight intensity={look.ambient * 0.28 * dim} />
+      <hemisphereLight args={[look.top, "#2a1c14", 0.22 * dim]} />
       {/* A real area light in the window opening: soft key light with a natural falloff. */}
       <rectAreaLight
+        ref={windowLight}
         position={[-1.25, 1.55, -0.7]}
         rotation={[0, Math.PI, 0]}
         width={0.95}
@@ -1959,6 +2061,7 @@ function Room({
         color={look.sun}
       />
       <directionalLight
+        ref={sunLight}
         position={[-2.6 + arc.t * 1.2, 3.4, 0.8 - arc.t] as [number, number, number]}
         intensity={look.sunIntensity}
         color={look.sun}
@@ -1974,7 +2077,7 @@ function Room({
         shadow-camera-far={8}
       />
       {/* cool rim from the window, to lift the character off the wall */}
-      <directionalLight position={[-1.2, 2.2, -1.6]} intensity={0.3 + look.stars * 0.2} color="#9dc4ff" />
+      <directionalLight position={[-1.2, 2.2, -1.6]} intensity={(0.3 + look.stars * 0.2) * (blackout ? 0.15 : 1)} color="#9dc4ff" />
       <pointLight position={SCREEN_CENTER.clone().add(new THREE.Vector3(0, 0, 0.35)).toArray()} intensity={1.05} distance={1.7} color="#7fe3ff" />
     </>
   );
@@ -2276,17 +2379,21 @@ function CameraRig({
   leaving,
   reduced,
   focus,
+  head,
 }: {
   leaving: string | null;
   reduced: boolean;
   /** Bibash's head, while he is out of the chair: the camera goes with him. */
   focus: React.RefObject<THREE.Vector3 | null>;
+  /** The visitor's head, from the webcam: the screen becomes a window. */
+  head?: React.RefObject<HeadPose | null>;
 }) {
   const { camera, size, pointer } = useThree();
   const look = useRef(CAMERA_LOOK.clone());
   const home = useMemo(() => new THREE.Vector3(), []);
   const goal = useMemo(() => new THREE.Vector3(), []);
   const lookGoal = useMemo(() => new THREE.Vector3(), []);
+  const basis = useMemo(() => ({ view: new THREE.Vector3(), right: new THREE.Vector3() }), []);
 
   useFrame((_, delta) => {
     // Portrait screens need to stand further back to fit the desk.
@@ -2304,10 +2411,19 @@ function CameraRig({
       lookGoal.copy(focus.current);
     } else {
       goal.copy(home);
-      if (!reduced) goal.add(new THREE.Vector3(pointer.x * 0.25, pointer.y * 0.12, -pointer.x * 0.2));
+      const pose = head?.current;
+      if (pose && !reduced) {
+        // Off-axis parallax: the camera moves with the visitor's head while
+        // still looking at the desk, as if the screen were a pane of glass.
+        basis.view.subVectors(CAMERA_LOOK, home).normalize();
+        basis.right.crossVectors(basis.view, UP).normalize();
+        goal.addScaledVector(basis.right, pose.x * 0.85).addScaledVector(UP, pose.y * 0.45).addScaledVector(basis.view, pose.z * 1.1);
+      } else if (!reduced) {
+        goal.add(new THREE.Vector3(pointer.x * 0.25, pointer.y * 0.12, -pointer.x * 0.2));
+      }
       lookGoal.copy(CAMERA_LOOK);
     }
-    const k = 1 - Math.exp(-delta * (leaving ? 4.2 : 2.2));
+    const k = 1 - Math.exp(-delta * (leaving ? 4.2 : head?.current ? 5 : 2.2));
     if (reduced && !leaving) {
       camera.position.copy(goal);
       look.current.copy(lookGoal);
@@ -2319,6 +2435,10 @@ function CameraRig({
   });
   return null;
 }
+
+const NONE: string[] = [];
+const NO_VISITORS: Visitor[] = [];
+const NO_NOTES: BoardNote[] = [];
 
 export default function StudioScene(props: StudioSceneProps) {
   const {
@@ -2344,6 +2464,16 @@ export default function StudioScene(props: StudioSceneProps) {
     sleeping = false,
     onDoor,
     onSeated,
+    attention = null,
+    blackout = false,
+    secretsFound = NONE,
+    onSecret,
+    headRef,
+    visitors = NO_VISITORS,
+    pointerRef,
+    guestNotes = NO_NOTES,
+    audioRef,
+    onContextLost,
   } = props;
   const weatherKind = weather?.kind ?? null;
   // Start sharp; drop resolution (and the soft shadows) if the device struggles.
@@ -2382,7 +2512,14 @@ export default function StudioScene(props: StudioSceneProps) {
       onCreated={({ gl }) => {
         // AgX keeps the warm lamp light from clipping to orange.
         gl.toneMapping = THREE.AgXToneMapping;
-        gl.shadowMap.type = THREE.PCFSoftShadowMap;
+        gl.shadowMap.type = THREE.PCFShadowMap;
+        // A lost context is usually the GPU running out of memory. Calling
+        // preventDefault asks the browser to restore it; drivers that can't
+        // never fire "restored", so the page offers a reload instead.
+        gl.domElement.addEventListener("webglcontextlost", (event) => {
+          event.preventDefault();
+          onContextLost?.();
+        });
       }}
       onPointerMissed={() => {
         document.body.style.cursor = "";
@@ -2402,9 +2539,16 @@ export default function StudioScene(props: StudioSceneProps) {
          * frame or two rather than blocking the page.
          */}
         <Suspense fallback={null}>
-          <StudioEnvironment warm={phase === "night" || phase === "evening"} />
-          <Room phase={phase} hour={hour} quality={quality} weather={weather} onTarget={onTarget} />
+          <StudioEnvironment warm={phase === "night" || phase === "evening"} dim={blackout} />
+          <Room phase={phase} hour={hour} quality={quality} weather={weather} onTarget={onTarget} blackout={blackout} />
         </Suspense>
+        <Hotspot spot="guestbook" label="Guestbook · pin a note ↗" labelAt={[-2.1, 1.98, 0.35]} onSelect={() => onTarget({ kind: "guestbook" })}>
+          <Corkboard notes={guestNotes} />
+        </Hotspot>
+        <Torch active={blackout && !leaving} found={secretsFound} onFound={(id) => onSecret?.(id)} />
+        <Fireflies visitors={visitors} />
+        {pointerRef && <PointerProbe out={pointerRef} />}
+        {audioRef && <ListenerSync audio={audioRef} />}
         <ShadowSetup />
         <DustMotes phase={phase} />
         <Monitor
@@ -2427,6 +2571,7 @@ export default function StudioScene(props: StudioSceneProps) {
             musicBpm={musicBpm}
             sipCount={sipCount}
             asking={asking}
+            attention={attention}
             mugRef={mugRef}
             lookRef={lookRef}
             sleeping={sleeping}
@@ -2456,7 +2601,7 @@ export default function StudioScene(props: StudioSceneProps) {
         {quality === "high" && (
           <ContactShadows position={[0, 0.006, 0.3]} scale={4.5} blur={2.2} far={1.8} opacity={0.55} resolution={256} color="#000000" />
         )}
-        <CameraRig leaving={leaving} reduced={reduced} focus={focusRef} />
+        <CameraRig leaving={leaving} reduced={reduced} focus={focusRef} head={headRef} />
         {quality === "high" && <PostFX phase={phase} />}
       </HoverContext.Provider>
     </Canvas>
