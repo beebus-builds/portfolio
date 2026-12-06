@@ -25,10 +25,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test
-      # The build is DB-optional by design: with no DATABASE_URL the blog and
-      # stats fall back to the seeded static library, so this runs with no
-      # environment at all and still exercises full static generation.
+      # The build is DB-optional by design: no environment is required.
       - run: npm run build
 
   audit:

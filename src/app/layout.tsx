@@ -1,103 +1,77 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
-import { profile } from "@/lib/profile";
-import { personJsonLd } from "@/lib/jsonld";
-import { siteUrl } from "@/lib/site";
+import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { profile } from "@/lib/content";
 import "./globals.css";
 
-const display = Space_Grotesk({
+const sans = Inter({
   subsets: ["latin"],
-  variable: "--font-display",
+  variable: "--font-inter",
   display: "swap",
 });
 
-const mono = IBM_Plex_Mono({
+const display = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-code-face",
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument",
   display: "swap",
 });
 
-// Editorial serif for page titles and section headings.
-const editorial = Fraunces({
+const mono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-editorial",
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
-const title = `${profile.name} — ${profile.role} in ${profile.location}`;
-const description = `Step into the 3D studio of ${profile.name}, a ${profile.role} based in ${profile.location}. Explore the room to see the work, the skills and the story behind it.`;
+const title = `${profile.name} — ${profile.role}`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
   title,
-  description,
-  manifest: "/manifest.webmanifest",
-  applicationName: `${profile.name} — Portfolio`,
-  authors: [{ name: profile.name, url: siteUrl }],
-  creator: profile.name,
+  description:
+    "A one-page voyage through the work of Bibash Poudel — creative developer. Scroll the ship past each world: origin, projects, trajectory, systems, and how to reach me.",
   keywords: [
     profile.name,
     "creative developer",
     "full-stack developer",
     "Next.js",
     "TypeScript",
-    "3D portfolio",
-    "interactive portfolio",
+    "WordPress",
     "Nepal",
   ],
+  authors: [{ name: profile.name }],
   openGraph: {
     title,
-    description,
-    url: siteUrl,
-    siteName: `${profile.name} — Portfolio`,
+    description:
+      "One page, one flight: scroll past the worlds and meet the work, the path, and the person.",
     locale: "en_US",
     type: "website",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: title }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-    images: ["/opengraph-image"],
-  },
-  alternates: {
-    canonical: siteUrl,
-    types: { "application/rss+xml": `${siteUrl}/feed.xml` },
-  },
-  formatDetection: { email: false, address: false, telephone: false },
   robots: { index: true, follow: true },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: profile.name,
-  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#04050c",
-  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
+  themeColor: "#04050e",
+  colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${mono.variable} ${editorial.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${sans.variable} ${display.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <script
           dangerouslySetInnerHTML={{
-            __html: 'document.documentElement.setAttribute("data-js","on")',
+            __html: 'document.documentElement.dataset.js="on"',
           }}
         />
-        <a className="skip-link" href="#document">
-          Skip to content
-        </a>
         {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd()) }}
-        />
       </body>
     </html>
   );
