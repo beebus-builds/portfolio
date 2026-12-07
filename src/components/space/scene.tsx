@@ -3,7 +3,6 @@
 import { Suspense, useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Stars, useTexture } from "@react-three/drei";
-import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import {
   AdditiveBlending,
   Euler,
@@ -125,19 +124,6 @@ export function Scene({ lite = false }: { lite?: boolean }) {
       <Suspense fallback={null}>
         <Ship />
       </Suspense>
-
-      {/* Bloom is the single most expensive pass here, so phones skip it. */}
-      {lite ? null : (
-        <EffectComposer enableNormalPass={false}>
-          <Bloom
-            intensity={0.85}
-            luminanceThreshold={0.42}
-            luminanceSmoothing={0.3}
-            mipmapBlur
-          />
-          <Vignette offset={0.2} darkness={0.55} />
-        </EffectComposer>
-      )}
     </>
   );
 }
