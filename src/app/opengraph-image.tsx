@@ -28,8 +28,8 @@ export default function OpengraphImage() {
           justifyContent: "space-between",
           padding: "72px 80px",
           background:
-            "radial-gradient(900px 500px at 78% 18%, #1d2a5e 0%, transparent 62%), radial-gradient(700px 500px at 10% 95%, #2a1540 0%, transparent 60%), #04050e",
-          color: "#e9ecff",
+            "radial-gradient(900px 500px at 78% 18%, #33230f 0%, transparent 62%), radial-gradient(700px 500px at 10% 95%, #241633 0%, transparent 60%), #07060a",
+          color: "#f4eee2",
           fontFamily: "sans-serif",
         }}
       >
@@ -39,7 +39,7 @@ export default function OpengraphImage() {
               display: "flex",
               width: 20,
               height: 20,
-              background: "#6ee7ff",
+              background: "#e0a74e",
               borderRadius: 3,
               transform: "rotate(45deg)",
             }}
@@ -49,7 +49,7 @@ export default function OpengraphImage() {
               fontSize: 22,
               letterSpacing: 6,
               textTransform: "uppercase",
-              color: "#8a93bd",
+              color: "#9b8f80",
             }}
           >
             {profile.status}
@@ -60,7 +60,7 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 108, fontWeight: 700, letterSpacing: -3 }}>
             {profile.name}
           </div>
-          <div style={{ marginTop: 18, fontSize: 40, color: "#8a93bd" }}>
+          <div style={{ marginTop: 18, fontSize: 40, color: "#9b8f80" }}>
             {`${profile.role} / ${profile.location}`}
           </div>
         </div>
@@ -72,7 +72,7 @@ export default function OpengraphImage() {
             fontSize: 24,
             letterSpacing: 3,
             textTransform: "uppercase",
-            color: "#6ee7ff",
+            color: "#e0a74e",
           }}
         >
           {stack.map((item) => (

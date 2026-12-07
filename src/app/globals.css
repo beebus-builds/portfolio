@@ -4,15 +4,28 @@
 @source not "../**/*.test.tsx";
 
 @theme {
-  --color-void: #04050e;
-  --color-deep: #090c1c;
-  --color-hull: #121734;
-  --color-star: #e9ecff;
-  --color-muted: #8a93bd;
-  --color-line: #262d55;
-  --color-accent: #6ee7ff;
-  --color-accent-deep: #2b9fd4;
-  --color-ember: #ff8a3d;
+  /* ── Golden Record ──────────────────────────────────────────────────────
+     Named after the gold-plated disc bolted to Voyager and sent into deep
+     space on the chance that something finds it. A portfolio is the same
+     gesture, so the site is the colour of the record.
+
+     It is also the only palette that does not fight the scene. Saturn is
+     gold, Jupiter ochre, Mars rust, and the Milky Way panorama is warm
+     dust — the previous cyan-on-navy chrome sat on top of a warm photograph
+     and argued with it. Everything below is warm, including the blacks:
+     there is no blue in this palette at all, which is what stops it reading
+     like every other dark developer portfolio.
+
+     Text is bone rather than white, so nothing on the page is pure #fff. */
+  --color-void: #07060a;
+  --color-deep: #120e12;
+  --color-hull: #1d1721;
+  --color-star: #f4eee2;
+  --color-muted: #9b8f80;
+  --color-line: #332a24;
+  --color-accent: #e0a74e;
+  --color-accent-deep: #a3701f;
+  --color-ember: #d2512b;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-instrument), Georgia, "Times New Roman", serif;
@@ -27,8 +40,8 @@
     /* The nebula lives on the root element so it stays the bottom-most
        layer: the WebGL canvas sits above it, and the content above that. */
     background:
-      radial-gradient(120% 70% at 50% -10%, #17204a 0%, transparent 60%),
-      radial-gradient(90% 60% at 100% 40%, #1b1138 0%, transparent 55%),
+      radial-gradient(120% 70% at 50% -10%, #2a1d12 0%, transparent 60%),
+      radial-gradient(90% 60% at 100% 40%, #1a1220 0%, transparent 55%),
       var(--color-void);
     background-attachment: fixed;
   }
@@ -78,7 +91,8 @@
     body > header,
     body > footer,
     .skip-link,
-    .resume-print-hide {
+    .resume-print-hide,
+    .floating-whatsapp {
       display: none !important;
     }
 
@@ -216,9 +230,9 @@
 
 .on-space {
   text-shadow:
-    0 1px 2px rgba(2, 4, 12, 0.95),
-    0 2px 20px rgba(2, 4, 12, 0.9),
-    0 0 60px rgba(2, 4, 12, 0.7);
+    0 1px 2px rgba(7, 6, 10, 0.95),
+    0 2px 20px rgba(7, 6, 10, 0.9),
+    0 0 60px rgba(7, 6, 10, 0.7);
 }
 
 .scrim {
@@ -236,11 +250,11 @@
   pointer-events: none;
   background: linear-gradient(
     to var(--scrim-to, right),
-    rgba(3, 5, 14, 0.94) 0%,
-    rgba(3, 5, 14, 0.91) 58%,
-    rgba(3, 5, 14, 0.78) 78%,
-    rgba(3, 5, 14, 0.4) 90%,
-    rgba(3, 5, 14, 0) 100%
+    rgba(7, 6, 10, 0.94) 0%,
+    rgba(7, 6, 10, 0.91) 58%,
+    rgba(7, 6, 10, 0.78) 78%,
+    rgba(7, 6, 10, 0.4) 90%,
+    rgba(7, 6, 10, 0) 100%
   );
   -webkit-mask-image: linear-gradient(
     to bottom,
@@ -260,7 +274,7 @@
 
 .glow-text {
   text-shadow:
-    0 2px 24px rgba(2, 4, 12, 0.95),
+    0 2px 24px rgba(7, 6, 10, 0.95),
     0 0 46px color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 
@@ -273,11 +287,11 @@
        in the band above the text on a phone, stay visible through it. */
     background: linear-gradient(
       to bottom,
-      rgba(3, 5, 14, 0) 0%,
-      rgba(3, 5, 14, 0.32) 8%,
-      rgba(3, 5, 14, 0.8) 20%,
-      rgba(3, 5, 14, 0.86) 88%,
-      rgba(3, 5, 14, 0) 100%
+      rgba(7, 6, 10, 0) 0%,
+      rgba(7, 6, 10, 0.32) 8%,
+      rgba(7, 6, 10, 0.8) 20%,
+      rgba(7, 6, 10, 0.86) 88%,
+      rgba(7, 6, 10, 0) 100%
     );
     -webkit-mask-image: none;
     mask-image: none;

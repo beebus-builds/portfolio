@@ -204,7 +204,7 @@ export function Ship() {
           decay={2}
         />
         {/* cockpit fill, so the hull reads even on the dark side */}
-        <pointLight position={[0, 2.5, -1]} color="#6ee7ff" intensity={5} distance={14} />
+        <pointLight position={[0, 2.5, -1]} color="#e0a74e" intensity={5} distance={14} />
       </group>
     </group>
   );

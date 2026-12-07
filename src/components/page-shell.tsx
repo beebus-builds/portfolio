@@ -13,7 +13,11 @@ export const worlds = {
   experience: { texture: "/textures/planets/jupiter.webp", tint: "#ffcf9b" },
   skills: { texture: "/textures/planets/neptune.webp", tint: "#7aa8ff" },
   faq: { texture: "/textures/planets/mercury.webp", tint: "#d9c6a8" },
-  contact: { texture: "/textures/planets/moon.webp", tint: "#cfd6ff" },
+  // Warm bone rather than the blue-lavender it used to be: that hue was the
+  // last survivor of the old palette. Earth and Neptune keep their blue rims
+  // below, because those planets really are blue and the contrast is the
+  // point — the Moon is grey, so its halo was blue for no reason.
+  contact: { texture: "/textures/planets/moon.webp", tint: "#e2d3b6" },
 } as const;
 
 export type WorldName = keyof typeof worlds;

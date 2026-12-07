@@ -95,8 +95,8 @@ export function Scene({ lite = false }: { lite?: boolean }) {
       {/* Sunlight comes from the same direction as the visible sun. */}
       <directionalLight position={[520, 180, 240]} intensity={3.4} color="#fff4e4" />
       {/* Cold bounce from the other side so night faces are not pure black. */}
-      <directionalLight position={[-300, -120, -200]} intensity={0.45} color="#4a63b8" />
-      <ambientLight intensity={0.1} color="#2b3566" />
+      <directionalLight position={[-300, -120, -200]} intensity={0.45} color="#6b5490" />
+      <ambientLight intensity={0.1} color="#3b2f4a" />
 
       <Suspense fallback={null}>
         <Backdrop />
