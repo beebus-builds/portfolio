@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CheckIcon, CopyIcon, MailIcon } from "@/components/icons";
-import { chatSocials } from "@/lib/social";
+import { chatSocials, primaryChat } from "@/lib/social";
 import { profile } from "@/lib/content";
 
 /**
@@ -162,6 +162,31 @@ export function QuickConnect() {
         lines already written. Change anything you like before sending.
       </p>
 
+      {primaryChat ? (
+        <a
+          href={primaryChat.href}
+          target="_blank"
+          rel="noreferrer"
+          className="group mt-6 flex items-center gap-4 rounded-xl border border-accent/60 bg-accent/10 px-4 py-4 transition hover:bg-accent/20"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent">
+            <primaryChat.icon className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-star">{primaryChat.label} me</span>
+            <span className="mt-0.5 block text-sm text-muted">
+              Opens a chat with the first line already written
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="font-mono text-accent transition-transform group-hover:translate-x-1"
+          >
+            →
+          </span>
+        </a>
+      ) : null}
+
       <ul className="mt-6 space-y-2.5">
         {intents.map((intent) => (
           <li key={intent.id}>
@@ -188,13 +213,15 @@ export function QuickConnect() {
       </ul>
 
       {/* Chat channels only render once a handle exists in lib/social.ts. */}
-      {chatSocials.length > 0 ? (
+      {chatSocials.some((social) => social.id !== primaryChat?.id) ? (
         <div className="mt-6">
           <p className="font-mono text-[10px] tracking-[0.24em] text-muted uppercase">
             Or message me
           </p>
           <ul className="mt-3 flex flex-wrap gap-2.5">
-            {chatSocials.map((social) => {
+            {chatSocials
+              .filter((social) => social.id !== primaryChat?.id)
+              .map((social) => {
               const Icon = social.icon;
               return (
                 <li key={social.id}>

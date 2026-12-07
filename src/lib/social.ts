@@ -50,6 +50,12 @@ export interface SocialLink {
    * so they stay out of `sameAs`.
    */
   sameAs: boolean;
+  /**
+   * An opening line for chat channels that support one. Same reasoning as the
+   * email buttons: the blank message is the thing that stops people, so the
+   * first sentence is already written and they only have to finish it.
+   */
+  prefill?: string;
 }
 
 export const socials: SocialLink[] = [
@@ -130,6 +136,7 @@ export const socials: SocialLink[] = [
     note: "Fastest for a quick question",
     icon: WhatsAppIcon,
     sameAs: false,
+    prefill: "Hi Bibash — I found you through your site. ",
   },
   {
     id: "telegram",
@@ -140,6 +147,7 @@ export const socials: SocialLink[] = [
     note: "If you would rather not use email",
     icon: TelegramIcon,
     sameAs: false,
+    prefill: "Hi Bibash — I found you through your site. ",
   },
 ];
 
@@ -159,7 +167,9 @@ export const activeSocials: ResolvedSocial[] = socials
   .map((social) => ({
     id: social.id,
     label: social.label,
-    href: social.url(social.handle),
+    href: social.prefill
+      ? `${social.url(social.handle)}?text=${encodeURIComponent(social.prefill)}`
+      : social.url(social.handle),
     display: social.display(social.handle),
     note: social.note,
     icon: social.icon,
@@ -169,6 +179,10 @@ export const activeSocials: ResolvedSocial[] = socials
 export const chatSocials = activeSocials.filter((social) =>
   ["whatsapp", "telegram"].includes(social.id),
 );
+
+/** The single fastest channel, if one exists — WhatsApp first, else Telegram. */
+export const primaryChat =
+  chatSocials.find((social) => social.id === "whatsapp") ?? chatSocials[0] ?? null;
 
 /** The profile URLs that identify the same person, for JSON-LD `sameAs`. */
 export const sameAsUrls: string[] = socials
