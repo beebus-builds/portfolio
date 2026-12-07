@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 /**
  * One small client island for page motion:
@@ -15,6 +16,13 @@ import { useEffect } from "react";
  * Everything here degrades to plain, readable content without JavaScript.
  */
 export function PageEffects() {
+  // The layout stays mounted when a Link swaps the page underneath it. Without
+  // re-running on navigation, the observer only watches the elements that were
+  // present on the first load, and every reveal-gated section on the next page
+  // stays at opacity 0 — its space in the layout is there, but its content is
+  // invisible.
+  const pathname = usePathname();
+
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const revealEls = Array.from(
@@ -64,7 +72,7 @@ export function PageEffects() {
       window.removeEventListener("resize", onScroll);
       if (frame !== 0) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <div
