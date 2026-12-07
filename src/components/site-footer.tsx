@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SocialIcons } from "@/components/social-links";
 import { profile, projects } from "@/lib/content";
 
 /**
@@ -15,6 +16,7 @@ const sections = [
       { href: "/about", label: "About" },
       { href: "/work", label: "Work" },
       { href: "/experience", label: "Experience" },
+      { href: "/resume", label: "Resume" },
       { href: "/skills", label: "Skills" },
       { href: "/faq", label: "FAQ" },
       { href: "/contact", label: "Contact" },
@@ -31,7 +33,9 @@ const sections = [
 
 export function SiteFooter() {
   return (
-    <footer className="relative z-10 mt-24 border-t border-line/60 bg-void/70 px-6 pt-16 pb-10 sm:px-10">
+    <footer // Nearly opaque, with a blur behind it. On the home page the footer sits
+      // over the live 3D scene, and at 70% the ship drifted through the text.
+      className="relative z-10 mt-24 border-t border-line/60 bg-void/95 px-6 pt-16 pb-10 backdrop-blur-sm sm:px-10">
       <div className="on-space mx-auto max-w-6xl">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
@@ -45,6 +49,8 @@ export function SiteFooter() {
             >
               {profile.email}
             </a>
+
+            <SocialIcons className="mt-6" includeEmail={false} />
           </div>
 
           {sections.map((section) => (

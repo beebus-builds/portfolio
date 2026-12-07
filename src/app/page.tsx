@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SpaceStage } from "@/components/space-stage";
+import { SocialIcons } from "@/components/social-links";
 import { StructuredData } from "@/components/structured-data";
 import { faqs, profile, projects, skillGroups } from "@/lib/content";
 
@@ -325,6 +326,10 @@ export default function Home() {
               className="leader w-14 transition-all group-hover:w-24"
             />
           </a>
+
+          <div data-reveal>
+            <SocialIcons className="mt-9" includeEmail={false} />
+          </div>
 
           <More href="/contact">Other ways to reach me</More>
         </Stop>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { SocialIcons } from "@/components/social-links";
 import { profile } from "@/lib/content";
 
 /**
@@ -17,6 +18,7 @@ export const navItems = [
   { href: "/about", label: "About" },
   { href: "/work", label: "Work" },
   { href: "/experience", label: "Experience" },
+  { href: "/resume", label: "Resume" },
   { href: "/skills", label: "Skills" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
@@ -128,12 +130,15 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          <a
-            href={`mailto:${profile.email}`}
-            className="mt-auto pt-8 font-mono text-[11px] tracking-[0.2em] text-muted uppercase"
-          >
-            {profile.email}
-          </a>
+          <div className="mt-auto pt-8">
+            <SocialIcons includeEmail={false} />
+            <a
+              href={`mailto:${profile.email}`}
+              className="mt-5 block font-mono text-[11px] tracking-[0.2em] text-muted uppercase"
+            >
+              {profile.email}
+            </a>
+          </div>
         </div>
       ) : null}
     </header>

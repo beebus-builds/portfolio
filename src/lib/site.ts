@@ -49,11 +49,15 @@ export const site = {
   ],
 } as const;
 
-/** Profiles that identify the same person elsewhere — the `sameAs` graph. */
-export const profiles = [
-  "https://github.com/beebus-builds",
-  "https://linkedin.com/in/bibashpoudel",
-] as const;
+/**
+ * Profiles that identify the same person elsewhere — the `sameAs` graph.
+ *
+ * This used to be a second hand-maintained list, which meant adding a social
+ * account in one file and forgetting the other. It is now derived from
+ * `src/lib/social.ts`: fill in a handle there and it appears both as an icon
+ * on the site and as a `sameAs` claim to search engines.
+ */
+export { sameAsUrls as profiles } from "./social";
 
 /** Absolute URL for a path, for canonical tags and structured data. */
 export function absolute(path = "/") {

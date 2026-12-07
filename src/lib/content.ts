@@ -27,26 +27,9 @@ export const profile = {
   email: "poudelbibash044@gmail.com",
   responseWindow: "I usually reply within a day",
 
-  links: [
-    {
-      label: "Email",
-      value: "poudelbibash044@gmail.com",
-      href: "mailto:poudelbibash044@gmail.com",
-      note: "The best way to reach me. I read everything.",
-    },
-    {
-      label: "GitHub",
-      value: "github.com/beebus-builds",
-      href: "https://github.com/beebus-builds",
-      note: "The code behind most of the projects on this site.",
-    },
-    {
-      label: "LinkedIn",
-      value: "linkedin.com/in/bibashpoudel",
-      href: "https://linkedin.com/in/bibashpoudel",
-      note: "Work history, and where recruiters usually find me.",
-    },
-  ],
+  // Social accounts and chat channels live in `src/lib/social.ts`, which is
+  // the single place to add one: it drives the icons, the contact page and
+  // the JSON-LD `sameAs` list together.
 };
 
 /* -------------------------------------------------------------------------- */
