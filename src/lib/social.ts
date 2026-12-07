@@ -129,8 +129,9 @@ export const socials: SocialLink[] = [
   {
     id: "whatsapp",
     label: "WhatsApp",
-    // Full international number, digits only, no + or spaces: "9779800000000"
-    handle: null,
+    // Full international number, digits only, no + or spaces.
+    // 977 is Nepal's country code; 9810930681 is the mobile number.
+    handle: "9779810930681",
     url: (h) => `https://wa.me/${h}`,
     display: () => "Message me on WhatsApp",
     note: "Fastest for a quick question",

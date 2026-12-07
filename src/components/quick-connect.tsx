@@ -154,12 +154,13 @@ export function QuickConnect() {
         id="quick-connect-title"
         className="font-mono text-[10px] tracking-[0.24em] text-accent uppercase"
       >
-        Start the email for me
+        The quickest ways to reach me
       </h2>
 
       <p className="mt-3 max-w-md leading-relaxed text-muted">
-        Pick whichever is closest and I&rsquo;ll open a draft with the first few
-        lines already written. Change anything you like before sending.
+        Pick whichever is closest and I&rsquo;ll start the message for you, with
+        the first few lines already written. Change anything you like before
+        you send it.
       </p>
 
       {primaryChat ? (
@@ -187,7 +188,11 @@ export function QuickConnect() {
         </a>
       ) : null}
 
-      <ul className="mt-6 space-y-2.5">
+      <p className="mt-7 font-mono text-[10px] tracking-[0.24em] text-muted uppercase">
+        Or start an email
+      </p>
+
+      <ul className="mt-3 space-y-2.5">
         {intents.map((intent) => (
           <li key={intent.id}>
             <a
