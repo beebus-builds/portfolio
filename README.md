@@ -11,7 +11,7 @@ three.js via React Three Fiber.
 ## Pages
 
 The home page is the tour; every stop on it hands off to a page that covers
-the subject properly. Thirteen routes, all statically generated.
+the subject properly. Twenty routes, all statically generated.
 
 | Route            | What it is                                        |
 | ---------------- | ------------------------------------------------- |
@@ -19,7 +19,10 @@ the subject properly. Thirteen routes, all statically generated.
 | `/about`         | Background, how he works, what he believes        |
 | `/work`          | All six projects                                  |
 | `/work/[slug]`   | One page per project: problem, approach, outcome  |
+| `/writing`       | Field notes from the projects                     |
+| `/writing/[slug]` | One page per note                                  |
 | `/experience`    | Timeline from 2020 to now                         |
+| `/resume`       | One-page CV with print and save-as-PDF support    |
 | `/skills`        | Technologies, and what each is actually used for  |
 | `/faq`           | Direct answers to the common questions            |
 | `/contact`       | How to get in touch                               |

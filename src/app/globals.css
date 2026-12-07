@@ -57,6 +57,92 @@
       scroll-behavior: auto;
     }
   }
+
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+
+  @media print {
+    html,
+    body {
+      overflow: visible !important;
+      background: #fff !important;
+      color: #20242a !important;
+    }
+
+    body {
+      font-size: 10pt;
+    }
+
+    body > header,
+    body > footer,
+    .skip-link,
+    .resume-print-hide {
+      display: none !important;
+    }
+
+    main#main {
+      position: static !important;
+      z-index: auto !important;
+      max-width: none !important;
+      padding: 0 !important;
+    }
+
+    .resume-document {
+      max-width: none !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: #fff !important;
+      padding: 0 !important;
+      color: #20242a !important;
+      box-shadow: none !important;
+    }
+
+    .resume-document * {
+      text-shadow: none !important;
+    }
+
+    .resume-document h1 {
+      color: #111827 !important;
+      font-size: 28pt !important;
+    }
+
+    .resume-document h3,
+    .resume-document .resume-link {
+      color: #20242a !important;
+    }
+
+    .resume-document p,
+    .resume-document li {
+      color: #374151 !important;
+    }
+
+    .resume-document .resume-accent {
+      color: #08718a !important;
+    }
+
+    .resume-document .border-line\/70 {
+      border-color: #d1d5db !important;
+    }
+
+    .resume-document > header {
+      padding-bottom: 0.75rem !important;
+    }
+
+    .resume-section {
+      padding-block: 0.5rem !important;
+    }
+
+    .resume-section,
+    .resume-project {
+      break-inside: avoid;
+    }
+
+    .resume-document a {
+      text-decoration: none !important;
+    }
+  }
 }
 
 /* --- Scroll reveal. Content only hides once JS confirms it can reveal it. --- */
