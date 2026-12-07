@@ -3,12 +3,16 @@
 import { useEffect } from "react";
 
 /**
- * One small client island for the page's motion:
- * — a reading-progress bar
- * — fade-up reveals as sections enter the viewport
- * — active section highlighting in the nav
+ * One small client island for page motion:
+ * — a reading-progress bar across the top
+ * — fade-up reveals as content enters the viewport
  *
- * Everything degrades to plain, readable content without JS.
+ * It used to also highlight the current section in the nav. That job moved to
+ * the header when the site went multi-page: the current page is now a fact
+ * about the URL, which the header reads from the router, not something that
+ * has to be derived from scroll position.
+ *
+ * Everything here degrades to plain, readable content without JavaScript.
  */
 export function PageEffects() {
   useEffect(() => {
@@ -36,35 +40,14 @@ export function PageEffects() {
     }
 
     const bar = document.querySelector<HTMLElement>("[data-progress]");
-    const links = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>("[data-nav-link]"),
-    );
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-section]"),
-    );
-
     let frame = 0;
 
     const update = () => {
       frame = 0;
-
       const root = document.documentElement;
       const max = root.scrollHeight - root.clientHeight;
       const progress = max > 0 ? Math.min(1, Math.max(0, root.scrollTop / max)) : 0;
       if (bar) bar.style.transform = `scaleX(${progress})`;
-
-      const marker = window.innerHeight * 0.32;
-      let current = "";
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top <= marker) current = section.id;
-      }
-
-      for (const link of links) {
-        const active = current !== "" && link.hash === `#${current}`;
-        link.classList.toggle("is-active", active);
-        if (active) link.setAttribute("aria-current", "true");
-        else link.removeAttribute("aria-current");
-      }
     };
 
     const onScroll = () => {

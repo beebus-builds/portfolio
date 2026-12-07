@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { PageEffects } from "@/components/effects";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { profile } from "@/lib/content";
 import { site, siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -99,7 +102,16 @@ export default function RootLayout({
             __html: 'document.documentElement.dataset.js="on"',
           }}
         />
+        {/* Every page carries the same frame: skip link, header, footer. That
+            shared chrome is what makes these routes read as one site rather
+            than a handful of separate documents. */}
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <PageEffects />
+        <SiteHeader />
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

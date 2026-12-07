@@ -1,25 +1,49 @@
 # Portfolio — Bibash Poudel
 
-A single-page portfolio built as one continuous 3D scene. A spaceship flies a
-fixed course through space, and scrolling is what moves it: each section of the
-page is a waypoint, and the ship arrives at a different world as you read.
+A multi-page portfolio whose home page is one continuous 3D scene. A spaceship
+flies a fixed course through space, and scrolling is what moves it: each
+section of the home page is a waypoint, and the ship arrives at a different
+world as you read.
 
 Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, and
 three.js via React Three Fiber.
 
-## Sections
+## Pages
 
-Each one is both a block of text and a stop on the flight path.
+The home page is the tour; every stop on it hands off to a page that covers
+the subject properly. Thirteen routes, all statically generated.
 
-| Stop | Section          | World   |
-| ---- | ---------------- | ------- |
-| 00   | Launch           | Saturn  |
-| 01   | Origin           | Earth   |
-| 02   | Worlds (projects)| Mars    |
-| 03   | Trajectory       | Jupiter |
-| 04   | Systems          | Neptune |
-| 05   | Flight rules     | Venus   |
-| 06   | Signal (contact) | Moon    |
+| Route            | What it is                                        |
+| ---------------- | ------------------------------------------------- |
+| `/`              | The 3D flight — a short introduction to each area |
+| `/about`         | Background, how he works, what he believes        |
+| `/work`          | All six projects                                  |
+| `/work/[slug]`   | One page per project: problem, approach, outcome  |
+| `/experience`    | Timeline from 2020 to now                         |
+| `/skills`        | Technologies, and what each is actually used for  |
+| `/faq`           | Direct answers to the common questions            |
+| `/contact`       | How to get in touch                               |
+
+The header, footer and skip link live in `src/app/layout.tsx`, so every route
+carries the same chrome. Inner pages are framed by
+`src/components/page-shell.tsx`, which supplies the breadcrumbs, the single
+`h1`, and the page's planet.
+
+### Home-page stops
+
+Each is both a block of text and a stop on the flight path. The ids are
+matched by `flight.ts`, so renaming one means renaming it in both places.
+
+| Stop | Section    | World   | Links to      |
+| ---- | ---------- | ------- | ------------- |
+| 00   | `top`      | Saturn  | —             |
+| 01   | `about`    | Earth   | `/about`      |
+| 02   | `work`     | Mars    | `/work`       |
+| 03   | `path`     | Jupiter | `/experience` |
+| 04   | `toolkit`  | Neptune | `/skills`     |
+| 05   | `rules`    | Venus   | `/about`      |
+| 06   | `faq`      | Mercury | `/faq`        |
+| 07   | `contact`  | Moon    | `/contact`    |
 
 ## How the 3D layer works
 
@@ -34,6 +58,10 @@ Each one is both a block of text and a stop on the flight path.
 - `src/components/space/planet.tsx` — textured spheres with a fresnel
   atmosphere, clouds and rings.
 - `src/components/space/scene.tsx` — lighting, the galaxy backdrop, bloom.
+
+Inner pages do not load any of that. They render a single slowly-turning
+planet from `src/components/planet-orb.tsx` — one sphere, one light and a rim
+shell — so a page whose job is to be read stays fast.
 
 The whole scene is decorative: the page is fully server-rendered and readable
 with no JavaScript and no WebGL. On phones and under `prefers-reduced-motion`
@@ -80,6 +108,13 @@ npm run dev        # http://localhost:3002
 | `npm run start`     | Serve the build     |
 | `npm run lint`      | ESLint              |
 | `npm run typecheck` | TypeScript, no emit |
+
+## Writing for this site
+
+Content lives in `src/lib/content.ts`, and the tone rule is written at the top
+of that file: say it the way you would say it across a table. The space theme
+is carried by the visuals on the home page, not by the prose — a visitor
+should never have to decode a metaphor to find out what the work is.
 
 ## Notes
 

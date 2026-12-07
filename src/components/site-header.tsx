@@ -1,0 +1,141 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { profile } from "@/lib/content";
+
+/**
+ * The site-wide header. It lives in the root layout so every page gets the
+ * same navigation — that is most of what turns a set of routes into a site.
+ *
+ * It is a client component for two reasons: it marks the current section
+ * from the pathname, and it owns the mobile menu. Both need the browser.
+ */
+
+export const navItems = [
+  { href: "/about", label: "About" },
+  { href: "/work", label: "Work" },
+  { href: "/experience", label: "Experience" },
+  { href: "/skills", label: "Skills" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/contact", label: "Contact" },
+];
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  // Close the menu on navigation, otherwise it hangs over the new page.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  // A menu that covers the screen should not leave the page scrolling behind it.
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  const isCurrent = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-void via-void/85 to-transparent pb-10">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4 sm:px-10">
+        <Link
+          href="/"
+          className="on-space font-mono text-[11px] tracking-[0.26em] text-star uppercase"
+        >
+          <span className="text-accent">◆</span> {profile.name}
+        </Link>
+
+        <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
+          {navItems.map((item) => {
+            const current = isCurrent(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={current ? "page" : undefined}
+                className={`nav-link on-space font-mono text-[11px] tracking-[0.2em] uppercase hover:text-star ${
+                  current ? "is-active text-star" : "text-muted"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-3">
+          <Link
+            href="/contact"
+            className="on-space hidden rounded-full border border-accent/50 px-4 py-1.5 font-mono text-[10px] tracking-[0.2em] text-accent uppercase transition hover:bg-accent hover:text-void sm:inline-block"
+          >
+            Get in touch
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="on-space rounded-full border border-line px-4 py-1.5 font-mono text-[10px] tracking-[0.2em] text-star uppercase md:hidden"
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
+      </div>
+
+      {open ? (
+        <div
+          id="mobile-menu"
+          // Fully opaque on purpose. A translucent overlay let the page show
+          // through behind the links, which made both unreadable.
+          className="fixed inset-0 top-0 z-50 flex flex-col bg-void px-6 pt-24 pb-10 md:hidden"
+        >
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="absolute top-5 right-6 rounded-full border border-line px-4 py-1.5 font-mono text-[10px] tracking-[0.2em] text-star uppercase"
+          >
+            Close
+          </button>
+
+          <nav aria-label="Main" className="flex flex-col gap-1">
+            <Link
+              href="/"
+              className={`border-b border-line/60 py-4 font-display text-3xl ${
+                pathname === "/" ? "text-accent" : "text-star"
+              }`}
+            >
+              Home
+            </Link>
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isCurrent(item.href) ? "page" : undefined}
+                className={`border-b border-line/60 py-4 font-display text-3xl ${
+                  isCurrent(item.href) ? "text-accent" : "text-star"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <a
+            href={`mailto:${profile.email}`}
+            className="mt-auto pt-8 font-mono text-[11px] tracking-[0.2em] text-muted uppercase"
+          >
+            {profile.email}
+          </a>
+        </div>
+      ) : null}
+    </header>
+  );
+}

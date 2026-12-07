@@ -1,5 +1,15 @@
-import { experience, faqs, profile, projects, skillGroups } from "@/lib/content";
+import { experience, profile, projects, skillGroups } from "@/lib/content";
 import { absolute, profiles, site, siteUrl } from "@/lib/site";
+
+/** The site's top-level pages, in the order the navigation lists them. */
+const pages = [
+  { name: "About", path: "/about" },
+  { name: "Work", path: "/work" },
+  { name: "Experience", path: "/experience" },
+  { name: "Skills", path: "/skills" },
+  { name: "FAQ", path: "/faq" },
+  { name: "Contact", path: "/contact" },
+];
 
 /**
  * One JSON-LD graph describing the page to search and answer engines.
@@ -83,14 +93,16 @@ export function StructuredData() {
       inLanguage: site.language,
     },
 
-    // Each project as its own addressable creative work, authored by the
-    // person above and anchored to the section that describes it.
+    // Each project as its own addressable creative work. Now that every
+    // project has a real page, the @id points at that page rather than at an
+    // anchor on this one — the same id the project page's own CreativeWork
+    // node uses, so the two describe one thing instead of two.
     ...projects.map((project) => ({
       "@type": "CreativeWork",
-      "@id": absolute(`/#${project.id}`),
+      "@id": `${absolute(`/work/${project.slug}`)}#project`,
       name: project.title,
-      description: project.description,
-      url: project.url ?? absolute(`/#${project.id}`),
+      description: project.summary,
+      url: absolute(`/work/${project.slug}`),
       dateCreated: project.year,
       creator: { "@id": personId },
       author: { "@id": personId },
@@ -105,15 +117,13 @@ export function StructuredData() {
       description: role.points.join(" "),
     })),
 
+    // The site's main sections, so an engine can surface them as sublinks
+    // under the homepage result rather than guessing at the structure.
     {
-      "@type": "FAQPage",
-      "@id": absolute("/#faq"),
-      isPartOf: { "@id": siteId },
-      mainEntity: faqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: { "@type": "Answer", text: faq.answer },
-      })),
+      "@type": "SiteNavigationElement",
+      "@id": absolute("/#nav"),
+      name: pages.map((page) => page.name),
+      url: pages.map((page) => absolute(page.path)),
     },
   ];
 
@@ -124,7 +134,7 @@ export function StructuredData() {
       type="application/ld+json"
       // The payload is our own content, serialised by JSON.stringify, so the
       // only escaping it needs is for a literal </script> inside a string.
-      dangerouslySetInnerHTML={{ __html: json.replace(/</g, "\u003c") }}
+      dangerouslySetInnerHTML={{ __html: json.replace(/</g, "\\u003c") }}
     />
   );
 }

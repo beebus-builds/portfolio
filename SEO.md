@@ -16,21 +16,37 @@ The goal: searching **"Bibash Poudel"** returns this site.
   `src/app/layout.tsx`. The description leads with name, role, stack and
   place, and stays under ~155 characters so it is shown whole.
 - `/robots.txt`, `/sitemap.xml` and `/manifest.webmanifest` are generated
-  routes. Robots allows everything, including answer-engine crawlers.
+  routes. Robots allows everything, including answer-engine crawlers. The
+  sitemap lists all thirteen pages with graded priorities, because a sitemap
+  claiming everything is equally important tells a crawler nothing.
 - `/opengraph-image` and `/icon` are generated at build time, so the link
   preview and favicon never drift from the palette.
 - One `h1` (the name), one `h2` per section, `h3` per project and per FAQ.
-- Every project has a stable anchor (`#ivote`, `#pharma-connect`, …), so a
-  single project can be linked or cited directly.
-- Body copy cross-links to the sections it mentions, and link text names its
-  destination ("Open iVote") rather than "click here".
+- The site is multi-page: `/about`, `/work`, `/experience`, `/skills`, `/faq`,
+  `/contact`, and one page per project at `/work/<slug>`. Each page targets
+  one subject with its own title, description and canonical, which is what
+  lets a search for a project name land on that project rather than on a
+  paragraph buried in a long scroll.
+- Every project has its own URL (`/work/ivote`, `/work/pharma-connect`, …) and
+  its own `CreativeWork` node, sharing one `@id` with the node on the home
+  page so the two describe a single thing rather than two.
+- Breadcrumbs appear on every inner page, as visible navigation and as
+  `BreadcrumbList` markup, so results show the site's shape rather than a
+  bare URL.
+- The footer carries the whole site on every page, so a visitor arriving from
+  a search result is one click from anything, and a crawler gets the complete
+  link graph from any URL.
+- Body copy cross-links to the pages it mentions, and link text names its
+  destination ("Read about iVote") rather than "click here".
 - The whole page is server-rendered: all the text is in the HTML, with no
   JavaScript and no WebGL required to read it.
 
 **Answer engines (AEO)**
 
-- A visible FAQ section answers the questions people actually ask — who he
-  is, what he builds, what he uses, where he is, and whether he is free.
+- A visible FAQ page at `/faq` answers the questions people actually ask —
+  who he is, what he builds, what he uses, where he is, and whether he is
+  free. The `FAQPage` markup lives on that same URL, which is what search
+  engines require and what stops the markup drifting from the page.
   Visible matters: Google dropped rich results for FAQ markup that is not on
   the page, and answer engines quote text they can see.
 - Each answer is self-contained and leads with the fact, because an engine
@@ -43,6 +59,10 @@ The goal: searching **"Bibash Poudel"** returns this site.
   and who authored every `CreativeWork`. That is what lets an engine resolve
   "Bibash Poudel" to one entity rather than several unrelated mentions.
 - `sameAs` ties the GitHub and LinkedIn profiles to the same person.
+- A `SiteNavigationElement` node lists the main pages, so an engine can offer
+  them as sublinks under the homepage result instead of guessing.
+- `public/llms.txt` carries a page map, so a model that fetches it can cite
+  the right URL for a given question rather than always citing the homepage.
 - `public/llms.txt` is a plain-text summary — facts, projects with outcomes,
   stack, availability — for models that fetch it.
 
