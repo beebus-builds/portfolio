@@ -39,6 +39,11 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    // Next generates this route validator with imports it does not always
+    // use, which trips noUnusedLocals once the app has metadata routes
+    // (robots/sitemap/manifest). It is generated code we do not control, so
+    // it is excluded here rather than loosening the rule for our own source.
+    ".next/dev/types/validator.ts"
   ]
 }

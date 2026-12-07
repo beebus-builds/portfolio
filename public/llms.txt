@@ -1,0 +1,59 @@
+# Bibash Poudel
+
+> Creative full-stack developer based in Sindhuli, Nepal, building web
+> products with Next.js, TypeScript, React, Node.js, PostgreSQL and
+> WordPress. Currently open to freelance and full-time work.
+
+Site: https://devbibash.vercel.app
+Contact: poudelbibash044@gmail.com (usually replies within 24 hours)
+Location: Sindhuli, Nepal (UTC+05:45), works remotely with teams anywhere
+GitHub: https://github.com/beebus-builds
+LinkedIn: https://linkedin.com/in/bibashpoudel
+
+## Summary
+
+Bibash Poudel has built for the web since 2020, starting with self-taught
+WordPress and PHP work for local businesses in Nepal, and has worked as an
+independent full-stack developer since 2024 alongside a BSc in Computing.
+He works end to end: Next.js and TypeScript front ends, typed APIs,
+PostgreSQL schemas, and custom WordPress themes and plugins.
+
+## Selected work
+
+- **iVote — Secure Online Voting** (2025): university election platform with
+  end-to-end encrypted voting using Paillier homomorphic encryption, letting
+  the server tally votes without ever decrypting a ballot. Blink-based
+  liveness detection guards against deepfake impersonation, and private keys
+  are erased after tallying. Next.js, TypeScript, Python, FastAPI,
+  PostgreSQL. https://vote-teal.vercel.app
+- **Pharma Connect** (2024): connects patients to their nearest pharmacies,
+  designed for the slow connections common in rural Nepali towns.
+  TypeScript, Next.js. https://pharmaconnectnepal.vercel.app
+- **Automate — Teacher Portfolios** (2024): lets teachers publish portfolio
+  websites without touching web tooling, assuming zero technical background.
+  TypeScript, Next.js.
+- **Match Day Poster** (2024): real-time football match tracking with
+  automated Facebook posting and score predictions. Python, Flask.
+- **Nico Paz WordPress Theme** (2025): custom theme for the Argentine
+  footballer, with WooCommerce, Polylang bilingual support and a responsive
+  bento gallery. PHP, WordPress, Tailwind CSS.
+- **Himalayan Plugin** (2025): WordPress plugin packaging recurring technical
+  audit fixes — optimisation, compliance and maintenance — behind one admin
+  screen. PHP, WordPress.
+
+## Skills
+
+- Systems: Next.js, React, TypeScript, Node, REST, PostgreSQL, Neon, schema
+  design, caching, Vitest, Playwright, CI gating
+- Interface: Tailwind CSS, design systems, accessibility, scroll
+  choreography, Three.js, React Three Fiber, WebGL
+- Platform: PHP, WordPress, WooCommerce, custom themes and plugins, Vercel,
+  Cloudinary, CI pipelines, Core Web Vitals, SEO
+- Craft: concept and prototyping, technical writing, product thinking,
+  threat models
+
+## Availability
+
+Open to work, both freelance projects and full-time roles. Email
+poudelbibash044@gmail.com. Nepal's UTC+05:45 offset overlaps a European
+working day in the afternoon and an Australian one in the morning.

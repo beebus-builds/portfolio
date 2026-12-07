@@ -47,6 +47,21 @@ licences and the processing applied to each are recorded in
 [CREDITS.md](./CREDITS.md). The ESO galaxy panorama is CC BY 4.0 and is
 credited in the site footer.
 
+## Search and answer engines
+
+Metadata, canonical tags, Open Graph and a generated social card live in
+`src/app/layout.tsx` and `src/app/opengraph-image.tsx`. `/robots.txt`,
+`/sitemap.xml` and `/manifest.webmanifest` are generated routes, the JSON-LD
+entity graph is in `src/components/structured-data.tsx`, and `public/llms.txt`
+summarises the site in plain text for models that fetch it.
+
+The public URL comes from `NEXT_PUBLIC_SITE_URL`, falling back to the
+production address in `src/lib/site.ts`.
+
+[SEO.md](./SEO.md) records what the site already does and what still has to be
+done by hand — Search Console, Bing, and the profile links that tie the name
+to one person.
+
 ## Getting started
 
 ```bash

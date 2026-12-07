@@ -37,6 +37,8 @@ export const profile = {
 };
 
 export interface Project {
+  /** Stable anchor, so every project has its own linkable URL. */
+  id: string;
   title: string;
   tag: string;
   year: string;
@@ -59,6 +61,7 @@ export const projects: Project[] = [
     tech: ["Next.js", "TypeScript", "Python", "FastAPI", "PostgreSQL"],
     url: "https://vote-teal.vercel.app",
     repo: "vote",
+    id: "ivote",
     highlights: [
       "Homomorphic encryption lets the server tally votes without ever decrypting a ballot.",
       "Blink-based liveness detection stops deepfake impersonation at the ballot box.",
@@ -75,6 +78,7 @@ export const projects: Project[] = [
     tech: ["TypeScript", "Next.js", "CSS"],
     url: "https://pharmaconnectnepal.vercel.app",
     repo: "pharma_connect",
+    id: "pharma-connect",
     highlights: [
       "Location-aware pharmacy discovery so patients find the nearest open store.",
       "Typed end to end — from API responses to UI state.",
@@ -91,6 +95,7 @@ export const projects: Project[] = [
     tech: ["TypeScript", "Next.js", "CSS"],
     url: null,
     repo: "automate",
+    id: "automate",
     highlights: [
       "A teacher can go from signup to a published portfolio in one sitting.",
       "Onboarding assumes zero technical background.",
@@ -107,6 +112,7 @@ export const projects: Project[] = [
     tech: ["Python", "Flask", "JavaScript", "HTML", "CSS"],
     url: null,
     repo: "Automated-Posts",
+    id: "match-day-poster",
     highlights: [
       "Match-day posters post themselves to Facebook at the final whistle.",
       "Interactive score predictions before kickoff.",
@@ -123,6 +129,7 @@ export const projects: Project[] = [
     tech: ["PHP", "WordPress", "JavaScript", "Tailwind CSS", "WooCommerce"],
     url: null,
     repo: "nico_paz",
+    id: "nico-paz-theme",
     highlights: [
       "Bento grid gallery that holds up from phone to desktop.",
       "Bilingual Spanish and English audiences via Polylang.",
@@ -139,6 +146,7 @@ export const projects: Project[] = [
     tech: ["PHP", "WordPress", "JavaScript", "CSS"],
     url: null,
     repo: "himalayan-plugin",
+    id: "himalayan-plugin",
     highlights: [
       "Automates repetitive fixes that otherwise take hours across a fleet of sites.",
       "Reads like a checklist, not a config panel, for non-technical owners.",
@@ -285,4 +293,46 @@ export const principles = [
   "Keep the data model honest; most bugs are a confused shape, not a confused screen.",
   "Measure the thing users feel, not the thing that is easiest to count.",
   "Leave the repo cleaner than I found it, with tests where they matter.",
+];
+
+export interface Faq {
+  question: string;
+  /**
+   * Answers lead with the fact and stay self-contained, because an answer
+   * engine quotes one paragraph without the surrounding page.
+   */
+  answer: string;
+}
+
+export const faqs: Faq[] = [
+  {
+    question: "Who is Bibash Poudel?",
+    answer:
+      "Bibash Poudel is a creative full-stack developer based in Sindhuli, Nepal. He builds web products end to end — Next.js and TypeScript front ends, typed APIs, PostgreSQL schemas and custom WordPress themes and plugins — for small teams and independent clients.",
+  },
+  {
+    question: "What does Bibash Poudel build?",
+    answer:
+      "Production web applications and sites. Recent work includes iVote, a university election platform using Paillier homomorphic encryption and blink-based liveness detection; Pharma Connect, a pharmacy-finding app built for low-bandwidth users; and custom WordPress themes and plugins for international clients.",
+  },
+  {
+    question: "What technologies does Bibash Poudel use?",
+    answer:
+      "Next.js, React, TypeScript and Node.js on the application side; PostgreSQL and Neon for data; Tailwind CSS and design systems for interface work; Three.js and React Three Fiber for 3D; and PHP, WordPress and WooCommerce for content-managed sites. Python and FastAPI where a service calls for them.",
+  },
+  {
+    question: "Where is Bibash Poudel based, and does he work remotely?",
+    answer:
+      "He is based in Sindhuli, Nepal, in the hills south of Kathmandu, on UTC+05:45, and works remotely with teams anywhere. Nepal's offset overlaps a European working day in the afternoon and an Australian one in the morning.",
+  },
+  {
+    question: "Is Bibash Poudel available for freelance or full-time work?",
+    answer:
+      "Yes. He is currently open to work, taking on both freelance projects and full-time roles. The fastest way to reach him is email at poudelbibash044@gmail.com, and he usually replies within 24 hours.",
+  },
+  {
+    question: "How much experience does Bibash Poudel have?",
+    answer:
+      "He has been building for the web since 2020, starting with self-taught WordPress and PHP work for local businesses, and has worked as an independent full-stack developer since 2024 alongside a BSc in Computing. Six shipped projects are documented on this page.",
+  },
 ];

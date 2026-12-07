@@ -1,7 +1,9 @@
 import { PageEffects } from "@/components/effects";
 import { SpaceStage } from "@/components/space-stage";
+import { StructuredData } from "@/components/structured-data";
 import {
   experience,
+  faqs,
   principles,
   profile,
   projects,
@@ -11,11 +13,12 @@ import {
 } from "@/lib/content";
 
 const navItems = [
-  { href: "#about", label: "Origin" },
-  { href: "#work", label: "Worlds" },
-  { href: "#path", label: "Trajectory" },
-  { href: "#toolkit", label: "Systems" },
-  { href: "#contact", label: "Signal" },
+  { href: "#about", label: "About" },
+  { href: "#work", label: "Work" },
+  { href: "#path", label: "Experience" },
+  { href: "#toolkit", label: "Skills" },
+  { href: "#faq", label: "FAQ" },
+  { href: "#contact", label: "Contact" },
 ];
 
 const readouts = [
@@ -129,6 +132,23 @@ function Head({
   );
 }
 
+/**
+ * A cross-reference inside body copy. Internal links on a one-page site are
+ * anchors, and they earn their keep twice: a reader can jump straight to the
+ * thing being mentioned, and a crawler learns which section the surrounding
+ * words describe.
+ */
+function Jump({ to, children }: { to: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={to}
+      className="text-star underline decoration-accent/50 underline-offset-4 transition hover:decoration-accent"
+    >
+      {children}
+    </a>
+  );
+}
+
 function Rule() {
   return <span aria-hidden="true" className="my-8 block h-px w-full bg-line/70" />;
 }
@@ -140,6 +160,7 @@ export default function Home() {
         Skip to content
       </a>
 
+      <StructuredData />
       <SpaceStage />
       <PageEffects />
 
@@ -167,7 +188,7 @@ export default function Home() {
             href={`mailto:${profile.email}`}
             className="on-space rounded-full border border-accent/50 px-4 py-1.5 font-mono text-[10px] tracking-[0.2em] text-accent uppercase transition hover:bg-accent hover:text-void"
           >
-            Hail me
+            Email me
           </a>
         </div>
       </header>
@@ -236,17 +257,32 @@ export default function Home() {
           <Head
             index="01"
             id="about"
-            label="Origin"
+            label="About"
             side="right"
             title="The world I launched from"
             lede="Every ship starts somewhere. Mine started on a slow connection in the hills of Sindhuli, with a WordPress install and far too much curiosity."
           />
           <div className="mt-8 space-y-5">
-            {profile.bio.map((para, i) => (
-              <p key={i} className="leading-relaxed text-muted" data-reveal>
-                {para}
-              </p>
-            ))}
+            <p className="leading-relaxed text-muted" data-reveal>
+              I started in WordPress and PHP, learned to love the browser while
+              chasing a single 300ms interaction, and never stopped caring about
+              the last 10% of craft. Today I work across{" "}
+              <Jump to="#toolkit">Next.js, TypeScript, and design systems</Jump>.
+            </p>
+            <p className="leading-relaxed text-muted" data-reveal>
+              Based in Sindhuli, in the hills south of Kathmandu, working with
+              teams everywhere. I like small teams, hard problems, and products
+              where the details are the point —{" "}
+              <Jump to="#rules">the way I work</Jump> comes out of that.
+            </p>
+            <p className="leading-relaxed text-muted" data-reveal>
+              Most of what I know came from{" "}
+              <Jump to="#work">shipping real things</Jump> — voting platforms,
+              pharmacy logistics, teacher tools, and WordPress builds for people
+              who needed a web presence more than they needed a framework. The{" "}
+              <Jump to="#path">route that took</Jump> runs from self-taught PHP
+              to encrypted elections.
+            </p>
           </div>
         </Stop>
 
@@ -255,7 +291,7 @@ export default function Home() {
           <Head
             index="02"
             id="work"
-            label="Worlds"
+            label="Work"
             side="left"
             title="Places I have landed"
             lede="Each of these is a real system with real users — encrypted ballots, pharmacy maps, teacher portfolios, and themes for people who needed a website more than a framework."
@@ -263,7 +299,7 @@ export default function Home() {
 
           <ol className="mt-10">
             {projects.map((project, i) => (
-              <li key={project.repo} data-reveal>
+              <li key={project.repo} id={project.id} data-reveal className="scroll-mt-28">
                 {i > 0 ? <Rule /> : null}
                 <div className="grid grid-cols-[1.75rem_1fr] gap-x-3 sm:grid-cols-[2.25rem_1fr] sm:gap-x-4">
                   <span className="pt-1.5 font-mono text-[11px] text-accent">
@@ -298,7 +334,7 @@ export default function Home() {
                         rel="noreferrer"
                         className="group mt-4 inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.2em] text-accent uppercase"
                       >
-                        Visit live site
+                        Open {project.title.split(" — ")[0]}
                         <span
                           aria-hidden="true"
                           className="leader w-10 transition-all group-hover:w-16"
@@ -317,7 +353,7 @@ export default function Home() {
           <Head
             index="03"
             id="path"
-            label="Trajectory"
+            label="Experience"
             side="right"
             title="The course so far"
             lede="A straight-ish line from breaking local business sites to shipping encrypted voting for a university campus."
@@ -357,10 +393,10 @@ export default function Home() {
           <Head
             index="04"
             id="toolkit"
-            label="Systems"
+            label="Skills"
             side="left"
             title="What is aboard the ship"
-            lede="The instruments I fly with — the typed, tested, deployable half, and the half that decides how a thing should feel."
+            lede="The instruments I fly with — the typed, tested, deployable half, and the half that decides how a thing should feel. Each one is in use in the work above."
           />
 
           <div className="mt-10 space-y-9">
@@ -407,7 +443,7 @@ export default function Home() {
           <Head
             index="05"
             id="rules"
-            label="Flight rules"
+            label="How I work"
             side="right"
             title="How I work in the dark"
             lede="The things I hold to when nobody is watching the telemetry."
@@ -436,13 +472,45 @@ export default function Home() {
           </ol>
         </Stop>
 
-        {/* ---------------- 06 · Signal · the Moon ---------------- */}
-        <Stop id="contact" side="left" world="the Moon" labelledBy="contact-title">
+        {/* ---------------- 06 · FAQ · Mercury ---------------- */}
+        <Stop id="faq" side="left" tall world="Mercury" labelledBy="faq-title">
           <Head
             index="06"
-            id="contact"
-            label="Signal"
+            id="faq"
+            label="FAQ"
             side="left"
+            title="Common questions"
+            lede="The short answers — what I do, where I am, what I build with, and whether I am free to take something on."
+          />
+
+          {/* Real headings rather than a <dl>: a definition list cannot carry
+              heading content, and these questions are exactly the phrases the
+              page should be findable by. */}
+          <div className="mt-10">
+            {faqs.map((faq, i) => (
+              <div key={faq.question} data-reveal>
+                {i > 0 ? <Rule /> : null}
+                <h3 className="font-display text-xl leading-snug sm:text-2xl">
+                  {faq.question}
+                </h3>
+                <p className="mt-3 leading-relaxed text-muted">{faq.answer}</p>
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-9 leading-relaxed text-muted" data-reveal>
+            Something not answered here?{" "}
+            <Jump to="#contact">Open a channel</Jump> and ask directly.
+          </p>
+        </Stop>
+
+        {/* ---------------- 07 · Contact · the Moon ---------------- */}
+        <Stop id="contact" side="right" world="the Moon" labelledBy="contact-title">
+          <Head
+            index="07"
+            id="contact"
+            label="Contact"
+            side="right"
             title="Open a channel"
             lede={`Tell me what you are building and where it hurts. ${profile.responseWindow}.`}
           />

@@ -95,8 +95,18 @@ const specs: StopSpec[] = [
     lift: 6,
   },
   {
-    id: "contact",
+    id: "faq",
     panel: "left",
+    texture: "/textures/planets/mercury.webp",
+    radius: 10,
+    tilt: 2,
+    spin: 120,
+    atmosphere: "#cfc0a8",
+    lift: 6,
+  },
+  {
+    id: "contact",
+    panel: "right",
     texture: "/textures/planets/moon.webp",
     radius: 11,
     tilt: 7,
@@ -118,8 +128,9 @@ const waypoints: [number, number, number][] = [
   [-13, -4, -400],
   [11, 5, -510],
   [-9, -3, -620],
-  [7, 1, -730],
-  [0, 0, -820],
+  [9, 2, -730],
+  [-7, -1, -840],
+  [0, 0, -930],
 ];
 
 export const flightPath = new CatmullRomCurve3(

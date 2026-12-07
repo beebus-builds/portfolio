@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { profile } from "@/lib/content";
+import { site, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const sans = Inter({
@@ -23,30 +24,57 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
-const title = `${profile.name} — ${profile.role}`;
+const title = `${profile.name} — ${profile.role} in Nepal`;
 
 export const metadata: Metadata = {
-  title,
-  description:
-    "A one-page voyage through the work of Bibash Poudel — creative developer. Scroll the ship past each world: origin, projects, trajectory, systems, and how to reach me.",
-  keywords: [
-    profile.name,
-    "creative developer",
-    "full-stack developer",
-    "Next.js",
-    "TypeScript",
-    "WordPress",
-    "Nepal",
-  ],
-  authors: [{ name: profile.name }],
-  openGraph: {
-    title,
-    description:
-      "One page, one flight: scroll past the worlds and meet the work, the path, and the person.",
-    locale: "en_US",
-    type: "website",
+  // Makes every relative URL below — canonical, OG image — resolve absolutely.
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: title,
+    // Any future page gets the name appended without repeating it by hand.
+    template: `%s — ${profile.name}`,
   },
-  robots: { index: true, follow: true },
+  description: site.description,
+  keywords: [...site.keywords],
+  applicationName: profile.name,
+  authors: [{ name: profile.name, url: siteUrl }],
+  creator: profile.name,
+  publisher: profile.name,
+  category: "technology",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "profile",
+    url: "/",
+    siteName: site.name,
+    title,
+    description: site.longDescription,
+    locale: site.locale,
+    firstName: "Bibash",
+    lastName: "Poudel",
+    username: "beebus-builds",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description: site.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  formatDetection: {
+    email: false,
+    telephone: false,
+  },
 };
 
 export const viewport: Viewport = {
