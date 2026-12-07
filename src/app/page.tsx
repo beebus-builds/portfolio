@@ -288,6 +288,7 @@ export default function Home() {
           </div>
 
           <More href="/about">What else I believe</More>
+          <More href="/writing">Field notes on the hard parts</More>
         </Stop>
 
         {/* ---------------- 06 · Mercury · questions ---------------- */}

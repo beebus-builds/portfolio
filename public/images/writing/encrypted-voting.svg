@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+  <title id="title">Encrypted ballots combined into one encrypted total, then the key is destroyed</title>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#1b2350" stroke-width="1" opacity="0.6"/>
+    </pattern>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0e22"/><stop offset="1" stop-color="#05060f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="1040" cy="90" r="190" fill="#132252" opacity="0.5"/>
+
+  <text x="70" y="84" fill="#6ee7ff" font-family="ui-monospace, monospace" font-size="20" letter-spacing="5">IVOTE / 2025</text>
+  <text x="70" y="152" fill="#e9ecff" font-family="Georgia, serif" font-size="44">Count without reading</text>
+
+  <g font-family="ui-monospace, monospace" font-size="16" letter-spacing="2">
+    <g fill="#121734" stroke="#262d55" stroke-width="2">
+      <rect x="70" y="220" width="210" height="92" rx="10"/>
+      <rect x="70" y="340" width="210" height="92" rx="10"/>
+      <rect x="70" y="460" width="210" height="92" rx="10"/>
+    </g>
+    <g fill="#8a93bd">
+      <text x="94" y="255">BALLOT 01</text><text x="94" y="375">BALLOT 02</text><text x="94" y="495">BALLOT 03</text>
+    </g>
+    <g fill="#6ee7ff">
+      <text x="94" y="288">a3f9 · sealed</text><text x="94" y="408">7c21 · sealed</text><text x="94" y="528">d0b4 · sealed</text>
+    </g>
+    <g fill="#262d55">
+      <text x="330" y="275">→</text><text x="330" y="395">→</text><text x="330" y="515">→</text>
+    </g>
+
+    <rect x="430" y="226" width="320" height="328" rx="18" fill="#111940" stroke="#6ee7ff" stroke-width="2"/>
+    <text x="466" y="270" fill="#6ee7ff">SERVER / CIPHERTEXT ONLY</text>
+    <text x="590" y="430" fill="#e9ecff" font-family="Georgia, serif" font-size="120" text-anchor="middle">Σ</text>
+    <text x="590" y="500" fill="#8a93bd" text-anchor="middle">multiply, never decrypt</text>
+
+    <text x="795" y="300" fill="#e9ecff" font-size="22">→</text>
+    <rect x="845" y="250" width="270" height="110" rx="12" fill="#0e1636" stroke="#262d55" stroke-width="2"/>
+    <text x="872" y="292" fill="#8a93bd">ENCRYPTED TOTAL</text>
+    <text x="872" y="330" fill="#e9ecff" font-size="22">one decryption</text>
+
+    <g transform="translate(845 430)">
+      <circle cx="60" cy="60" r="58" fill="none" stroke="#ff8a3d" stroke-width="3"/>
+      <path d="M40 60h40M60 40v40" stroke="#ff8a3d" stroke-width="8" stroke-linecap="round"/>
+      <path d="M12 108L108 12" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <text x="845" y="575" fill="#ff8a3d">PRIVATE KEY DESTROYED</text>
+  </g>
+</svg>

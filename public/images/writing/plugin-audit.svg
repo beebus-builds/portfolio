@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+  <title id="title">A repeated WordPress audit checklist becoming one plugin screen of switchable routines</title>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#1b2350" stroke-width="1" opacity="0.6"/>
+    </pattern>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0e22"/><stop offset="1" stop-color="#05060f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="1100" cy="560" r="190" fill="#142052" opacity="0.4"/>
+
+  <text x="70" y="84" fill="#6ee7ff" font-family="ui-monospace, monospace" font-size="20" letter-spacing="5">HIMALAYAN PLUGIN / 2025</text>
+  <text x="70" y="152" fill="#e9ecff" font-family="Georgia, serif" font-size="44">Do it once, then never again</text>
+
+  <g font-family="ui-monospace, monospace">
+    <g transform="translate(70 220)">
+      <rect x="0" y="0" width="340" height="290" rx="12" fill="#0e1636" stroke="#262d55" stroke-width="2"/>
+      <text x="24" y="42" fill="#8a93bd" font-size="15">THE SAME LIST, EVERY SITE</text>
+      <g fill="#6ee7ff" font-size="17">
+        <text x="24" y="96">✓  caching</text>
+        <text x="24" y="146">✓  image sizes</text>
+        <text x="24" y="196">✓  updates</text>
+        <text x="24" y="246">✓  compliance</text>
+      </g>
+      <text x="230" y="280" fill="#8a93bd" font-size="13">by hand</text>
+    </g>
+
+    <text x="430" y="370" fill="#6ee7ff" font-size="34">→</text>
+
+    <g transform="translate(500 190)">
+      <rect x="0" y="0" width="620" height="350" rx="14" fill="#121734" stroke="#6ee7ff" stroke-width="3"/>
+      <rect x="0" y="0" width="620" height="58" rx="14" fill="#0a0f26"/>
+      <text x="26" y="38" fill="#6ee7ff" font-size="16">HIMALAYAN PLUGIN / AUDIT</text>
+
+      <g font-size="16" fill="#e9ecff">
+        <text x="30" y="112">Caching and compression</text>
+        <text x="30" y="176">Image optimisation</text>
+        <text x="30" y="240">Update and backup routines</text>
+        <text x="30" y="304">Compliance checks</text>
+      </g>
+      <g fill="none" stroke="#262d55" stroke-width="2">
+        <rect x="30" y="86" width="560" height="40" rx="8"/>
+        <rect x="30" y="150" width="560" height="40" rx="8"/>
+        <rect x="30" y="214" width="560" height="40" rx="8"/>
+        <rect x="30" y="278" width="560" height="40" rx="8"/>
+      </g>
+      <g>
+        <rect x="540" y="92" width="40" height="22" rx="11" fill="#6ee7ff"/>
+        <circle cx="570" cy="103" r="8" fill="#04050e"/>
+        <rect x="540" y="156" width="40" height="22" rx="11" fill="#262d55"/>
+        <circle cx="550" cy="167" r="8" fill="#8a93bd"/>
+        <rect x="540" y="220" width="40" height="22" rx="11" fill="#6ee7ff"/>
+        <circle cx="570" cy="231" r="8" fill="#04050e"/>
+        <rect x="540" y="284" width="40" height="22" rx="11" fill="#262d55"/>
+        <circle cx="550" cy="295" r="8" fill="#8a93bd"/>
+      </g>
+    </g>
+
+    <text x="70" y="570" fill="#8a93bd" font-size="15">SAFE DEFAULTS · EVERY ROUTINE SWITCHABLE · NO SURPRISES</text>
+  </g>
+</svg>

@@ -17,6 +17,7 @@ import { profile } from "@/lib/content";
 export const navItems = [
   { href: "/about", label: "About" },
   { href: "/work", label: "Work" },
+  { href: "/writing", label: "Writing" },
   { href: "/experience", label: "Experience" },
   { href: "/resume", label: "Resume" },
   { href: "/skills", label: "Skills" },

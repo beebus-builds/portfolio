@@ -1,10 +1,12 @@
 import { experience, profile, projects, skillGroups } from "@/lib/content";
 import { absolute, profiles, site, siteUrl } from "@/lib/site";
+import { posts } from "@/lib/writing";
 
 /** The site's top-level pages, in the order the navigation lists them. */
 const pages = [
   { name: "About", path: "/about" },
   { name: "Work", path: "/work" },
+  { name: "Writing", path: "/writing" },
   { name: "Experience", path: "/experience" },
   { name: "Skills", path: "/skills" },
   { name: "FAQ", path: "/faq" },
@@ -116,6 +118,25 @@ export function StructuredData() {
       startDate: role.period.split(" — ")[0],
       description: role.points.join(" "),
     })),
+
+    // The field notes live under one Blog node, and each note declares itself
+    // a BlogPosting with a matching @id on its own page. An engine can follow
+    // the graph from the site to the writing and from a note back to its author.
+    {
+      "@type": "Blog",
+      "@id": absolute("/writing#blog"),
+      url: absolute("/writing"),
+      name: "Field notes by Bibash Poudel",
+      description:
+        "Notes on encrypted voting, slow connections, automation and repeatable tooling — the problems behind the projects.",
+      inLanguage: site.language,
+      author: { "@id": personId },
+      publisher: { "@id": personId },
+      isPartOf: { "@id": siteId },
+      hasPart: posts.map((post) => ({
+        "@id": `${absolute(`/writing/${post.slug}`)}#article`,
+      })),
+    },
 
     // The site's main sections, so an engine can surface them as sublinks
     // under the homepage result rather than guessing at the structure.
