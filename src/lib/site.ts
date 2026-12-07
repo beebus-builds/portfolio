@@ -2,12 +2,18 @@
  * One source of truth for everything that needs the site's public address:
  * canonical tags, the sitemap, social preview images and the JSON-LD graph.
  *
- * The env var wins so preview deployments describe themselves correctly;
- * the fallback is the production address.
+ * Deliberately a constant rather than an environment variable. This project
+ * is reachable on more than one Vercel hostname, and an env var pointing at
+ * the wrong one silently poisoned the canonical tag, robots host and sitemap
+ * — Search Console rejected the sitemap as "URL not allowed" because the URLs
+ * inside it belonged to a different host than the one serving it.
+ *
+ * Hard-coding the canonical host means every copy of the site, on whatever
+ * hostname it is served from, points search engines at this one address, and
+ * the duplicates consolidate into it. Preview deployments do the same, which
+ * is what you want: a preview should never compete with production.
  */
-const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
-
-export const siteUrl = fromEnv || "https://devbibash.vercel.app";
+export const siteUrl = "https://devbibash.vercel.app";
 
 export const site = {
   url: siteUrl,

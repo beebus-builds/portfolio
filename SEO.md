@@ -7,8 +7,11 @@ The goal: searching **"Bibash Poudel"** returns this site.
 **On-page**
 
 - `src/lib/site.ts` is the single source for the public URL, description and
-  keywords. `NEXT_PUBLIC_SITE_URL` overrides it so preview deploys describe
-  themselves correctly instead of claiming to be production.
+  keywords. The URL is a constant, not an environment variable: the site
+  answers on more than one Vercel hostname, and pointing the canonical tag at
+  the wrong one is what made Search Console reject the sitemap with "URL not
+  allowed". Every copy now points at `devbibash.vercel.app`, so duplicates
+  consolidate into the verified property.
 - Title, meta description, canonical, Open Graph and Twitter card are set in
   `src/app/layout.tsx`. The description leads with name, role, stack and
   place, and stays under ~155 characters so it is shown whole.

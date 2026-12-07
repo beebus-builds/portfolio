@@ -55,8 +55,10 @@ Metadata, canonical tags, Open Graph and a generated social card live in
 entity graph is in `src/components/structured-data.tsx`, and `public/llms.txt`
 summarises the site in plain text for models that fetch it.
 
-The public URL comes from `NEXT_PUBLIC_SITE_URL`, falling back to the
-production address in `src/lib/site.ts`.
+The canonical public URL is a constant in `src/lib/site.ts`. It is not an
+environment variable on purpose: the site answers on more than one Vercel
+hostname, and a stale env var pointed the canonical tag and sitemap at the
+wrong one.
 
 [SEO.md](./SEO.md) records what the site already does and what still has to be
 done by hand — Search Console, Bing, and the profile links that tie the name
