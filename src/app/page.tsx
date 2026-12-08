@@ -1,19 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SpaceStage } from "@/components/space-stage";
 import { SocialIcons } from "@/components/social-links";
 import { StructuredData } from "@/components/structured-data";
 import { faqs, profile, projects, skillGroups } from "@/lib/content";
-
-/**
- * The home page is the tour, not the whole story.
- *
- * Each section here is also a waypoint on the ship's flight path — the ids
- * below are matched by `src/components/space/flight.ts`, which parks a planet
- * at each one, so they must keep their names. What changed when the site went
- * multi-page is the job of the text: it used to be everything there was to
- * say, and now it is a short, plain introduction that hands off to the page
- * where the detail actually lives.
- */
 
 type Side = "left" | "right";
 
@@ -29,6 +19,7 @@ function Stop({
   children: React.ReactNode;
 }) {
   const right = side === "right";
+
   return (
     <section
       id={id}
@@ -42,7 +33,7 @@ function Stop({
           style={{ ["--scrim-to" as string]: right ? "left" : "right" }}
         >
           <p
-            className={`mb-6 flex items-center gap-4 font-mono text-[10px] tracking-[0.3em] text-accent uppercase sm:mb-7 ${
+            className={`mb-6 flex items-center gap-4 font-mono text-[10px] tracking-[0.2em] text-accent uppercase sm:mb-7 ${
               right ? "sm:flex-row-reverse" : ""
             }`}
             data-reveal
@@ -60,7 +51,6 @@ function Stop({
   );
 }
 
-/** A section heading that breaks out of its column toward the planet. */
 function Head({
   index,
   label,
@@ -74,7 +64,7 @@ function Head({
 }) {
   return (
     <div data-reveal>
-      <div className="flex items-baseline gap-3 font-mono text-[11px] tracking-[0.22em] text-muted uppercase">
+      <div className="flex items-baseline gap-3 font-mono text-[10px] tracking-[0.16em] text-muted uppercase">
         <span className="text-accent">{index}</span>
         <span>{label}</span>
       </div>
@@ -89,16 +79,11 @@ function Head({
   );
 }
 
-/**
- * The link out of a home-page section and into the page that covers it
- * properly. Every stop on the tour has exactly one, so there is never a
- * dead end on the way down.
- */
 function More({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link
       href={href}
-      className="group mt-8 inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.2em] text-accent uppercase"
+      className="group mt-8 inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.14em] text-accent uppercase"
       data-reveal
     >
       {children}
@@ -108,13 +93,12 @@ function More({ href, children }: { href: string; children: React.ReactNode }) {
 }
 
 const readouts = [
-  { label: "Based in", value: "Sindhuli, Nepal" },
+  { label: "Based in", value: profile.location },
   { label: "Time zone", value: profile.timezone },
   { label: "Works", value: "Remotely, anywhere" },
   { label: "Right now", value: profile.status },
 ];
 
-/** Three projects on the home page; the rest are one click away at /work. */
 const featured = projects.slice(0, 3);
 
 export default function Home() {
@@ -124,14 +108,20 @@ export default function Home() {
       <SpaceStage />
 
       <main id="main" className="relative z-10">
-        {/* ---------------- 00 · Saturn · the introduction ---------------- */}
         <Stop id="top" side="left" world="Saturn">
-          <p
-            className="font-mono text-[11px] tracking-[0.3em] text-accent uppercase"
-            data-reveal
-          >
-            {profile.role} · {profile.status}
-          </p>
+          <div className="mb-5 flex items-center gap-3" data-reveal>
+            <Image
+              src="/icon.jpg"
+              alt=""
+              width={52}
+              height={52}
+              priority
+              className="size-12 rounded-full border border-line object-cover object-[center_40%]"
+            />
+            <p className="font-mono text-[10px] tracking-[0.16em] text-accent uppercase">
+              {profile.role} · {profile.status}
+            </p>
+          </div>
 
           <h1
             className="glow-text mt-4 w-full font-display text-[clamp(2.5rem,11vw,6.5rem)] leading-[0.9] tracking-tight sm:mt-5 sm:w-[118%] sm:leading-[0.86]"
@@ -144,25 +134,25 @@ export default function Home() {
             {profile.intro}
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-5" data-reveal>
+          <div className="mt-9 flex flex-wrap items-center gap-4" data-reveal>
             <Link
               href="/work"
-              className="rounded-full bg-accent px-6 py-2.5 font-mono text-[11px] tracking-[0.2em] text-void uppercase transition hover:bg-star"
+              className="rounded border border-accent bg-accent px-5 py-2.5 font-mono text-[11px] tracking-[0.14em] text-void uppercase transition hover:border-star hover:bg-star"
             >
               See the work
             </Link>
             <Link
               href="/about"
-              className="rounded-full border border-line px-6 py-2.5 font-mono text-[11px] tracking-[0.2em] text-star uppercase transition hover:border-accent hover:text-accent"
+              className="rounded border border-line px-5 py-2.5 font-mono text-[11px] tracking-[0.14em] text-star uppercase transition hover:border-accent hover:text-accent"
             >
               About me
             </Link>
           </div>
 
-          <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-5" data-reveal>
+          <dl className="mt-10 flex flex-wrap gap-x-8 gap-y-4" data-reveal>
             {readouts.map((item) => (
               <div key={item.label}>
-                <dt className="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">
+                <dt className="font-mono text-[9px] tracking-[0.14em] text-muted uppercase">
                   {item.label}
                 </dt>
                 <dd className="mt-1.5 text-sm text-star">{item.value}</dd>
@@ -171,14 +161,13 @@ export default function Home() {
           </dl>
 
           <p
-            className="scroll-cue mt-14 flex items-center gap-3 font-mono text-[10px] tracking-[0.24em] text-muted uppercase"
+            className="scroll-cue mt-12 flex items-center gap-3 font-mono text-[10px] tracking-[0.18em] text-muted uppercase"
             aria-hidden="true"
           >
             <span>↓</span> Scroll to fly
           </p>
         </Stop>
 
-        {/* ---------------- 01 · Earth · who I am ---------------- */}
         <Stop id="about" side="right" world="Earth">
           <Head index="01" label="About" side="right" title="Who you'd be working with" />
 
@@ -199,7 +188,6 @@ export default function Home() {
           <More href="/about">Read the whole story</More>
         </Stop>
 
-        {/* ---------------- 02 · Mars · the work ---------------- */}
         <Stop id="work" side="left" world="Mars">
           <Head index="02" label="Work" side="left" title="Things I have actually built" />
 
@@ -216,7 +204,7 @@ export default function Home() {
                   <h3 className="font-display text-2xl leading-tight transition group-hover:text-accent">
                     {project.title}
                   </h3>
-                  <p className="mt-1.5 font-mono text-[10px] tracking-[0.18em] text-accent uppercase">
+                  <p className="mt-1.5 font-mono text-[10px] tracking-[0.14em] text-accent uppercase">
                     {project.tag} · {project.year}
                   </p>
                   <p className="mt-2.5 leading-relaxed text-muted">{project.summary}</p>
@@ -228,7 +216,6 @@ export default function Home() {
           <More href="/work">All six projects</More>
         </Stop>
 
-        {/* ---------------- 03 · Jupiter · the path ---------------- */}
         <Stop id="path" side="right" world="Jupiter">
           <Head index="03" label="Experience" side="right" title="How I got here" />
 
@@ -248,7 +235,6 @@ export default function Home() {
           <More href="/experience">The full timeline</More>
         </Stop>
 
-        {/* ---------------- 04 · Neptune · the toolkit ---------------- */}
         <Stop id="toolkit" side="left" world="Neptune">
           <Head index="04" label="Skills" side="left" title="What I work with" />
 
@@ -270,7 +256,6 @@ export default function Home() {
           <More href="/skills">The detailed list</More>
         </Stop>
 
-        {/* ---------------- 05 · Venus · how I work ---------------- */}
         <Stop id="rules" side="right" world="Venus">
           <Head index="05" label="How I work" side="right" title="How I work with people" />
 
@@ -291,7 +276,6 @@ export default function Home() {
           <More href="/writing">Field notes on the hard parts</More>
         </Stop>
 
-        {/* ---------------- 06 · Mercury · questions ---------------- */}
         <Stop id="faq" side="left" world="Mercury">
           <Head index="06" label="FAQ" side="left" title="Questions people ask" />
 
@@ -307,13 +291,12 @@ export default function Home() {
           <More href="/faq">All the questions</More>
         </Stop>
 
-        {/* ---------------- 07 · the Moon · contact ---------------- */}
         <Stop id="contact" side="right" world="the Moon">
           <Head index="07" label="Contact" side="right" title="Say hello" />
 
           <p className="mt-7 text-lg leading-relaxed text-muted" data-reveal>
             I am open to freelance projects and full-time roles. Tell me what
-            you are building and where it hurts — {profile.responseWindow.toLowerCase()}.
+            you are building and where it hurts — {profile.responseWindow}.
           </p>
 
           <a

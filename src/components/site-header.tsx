@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -24,6 +25,8 @@ export const navItems = [
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
 ];
+
+const primaryNavItems = navItems.slice(0, 4);
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -50,13 +53,21 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4 sm:px-10">
         <Link
           href="/"
-          className="on-space font-mono text-[11px] tracking-[0.26em] text-star uppercase"
+          aria-label={`${profile.name} home`}
+          className="on-space inline-flex shrink-0 items-center gap-3 font-mono text-[11px] tracking-[0.12em] text-star uppercase"
         >
-          <span className="text-accent">◆</span> {profile.name}
+          <Image
+            src="/icon.jpg"
+            alt=""
+            width={36}
+            height={36}
+            className="size-9 rounded-full border border-line object-cover object-[center_40%]"
+          />
+          <span>{profile.name}</span>
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
-          {navItems.map((item) => {
+          {primaryNavItems.map((item) => {
             const current = isCurrent(item.href);
             return (
               <Link
@@ -76,9 +87,9 @@ export function SiteHeader() {
         <div className="flex items-center gap-3">
           <Link
             href="/contact"
-            className="on-space hidden rounded-full border border-accent/50 px-4 py-1.5 font-mono text-[10px] tracking-[0.2em] text-accent uppercase transition hover:bg-accent hover:text-void sm:inline-block"
+            className="on-space hidden shrink-0 rounded border border-accent/50 px-4 py-2 font-mono text-[10px] tracking-[0.12em] text-accent uppercase transition hover:bg-accent hover:text-void sm:inline-block"
           >
-            Get in touch
+            Say hello
           </Link>
 
           <button
