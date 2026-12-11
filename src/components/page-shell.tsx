@@ -31,6 +31,9 @@ export interface Crumb {
  * The frame every inner page sits in: breadcrumbs, one h1, a plain-language
  * standfirst, and the page's planet. Keeping it in one component means the
  * pages themselves contain nothing but their actual content.
+ * 
+ * The hero section now features a constellation-inspired background with
+ * floating points of light instead of a simple revolving planet.
  */
 export function PageShell({
   eyebrow,
@@ -54,32 +57,81 @@ export function PageShell({
     <>
       <BreadcrumbData crumbs={trail} current={title} />
 
-      <main id="main" className="relative z-10">
-        <div className="mx-auto max-w-6xl px-6 pt-32 pb-8 sm:px-10 sm:pt-40">
-          <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-muted uppercase">
-              {trail.map((crumb) => (
-                <li key={crumb.href} className="flex items-center gap-2">
-                  <Link href={crumb.href} className="transition hover:text-star">
-                    {crumb.label}
-                  </Link>
-                  <span aria-hidden="true" className="text-line">
-                    /
-                  </span>
-                </li>
-              ))}
-              <li aria-current="page" className="text-accent">
-                {eyebrow}
-              </li>
-            </ol>
-          </nav>
-
-          <div className="mt-10 grid items-center gap-10 sm:mt-14 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      {/* Hero section with constellation background */}
+      <section className="relative min-h-[400px] pt-32 sm:pt-40">
+        {/* Constellation background */}
+        <div 
+          className="absolute inset-0 overflow-hidden pointer-events-none"
+          aria-hidden="true"
+        >
+          <svg 
+            className="absolute w-full h-full" 
+            viewBox="0 0 1200 400"
+            preserveAspectRatio="none"
+          >
+            {/* Milky Way style gradient */}
+            <defs>
+              <linearGradient id="starfield" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#080b12" />
+                <stop offset="50%" stopColor="#101722" />
+                <stop offset="100%" stopColor="#080b12" />
+              </linearGradient>
+            </defs>
+            <rect width="1200" height="400" fill="url(#starfield)" />
+            
+            {/* Constellation points */}
+            {Array.from({ length: 40 }).map((_, i) => {
+              const x = Math.random() * 1200;
+              const y = Math.random() * 400;
+              const size = Math.random() * 2 + 0.5;
+              const opacity = Math.random() * 0.5 + 0.3;
+              const hue = Math.floor(Math.random() * 60) + 180;
+              return (
+                <circle
+                  key={i}
+                  cx={x}
+                  cy={y}
+                  r={size}
+                  fill={`hsl(${hue}, 70%, 85%, ${opacity})`}
+                />
+              );
+            })}
+            
+            {/* Connecting lines for some constellations */}
+            <line x1="200" y1="100" x2="300" y2="150" stroke="#6ec6ff" strokeWidth="0.5" opacity="0.3" />
+            <line x1="300" y1="150" x2="400" y2="120" stroke="#6ec6ff" strokeWidth="0.5" opacity="0.3" />
+            <line x1="800" y1="200" x2="900" y2="250" stroke="#ff8f5e" strokeWidth="0.5" opacity="0.3" />
+            <line x1="900" y1="250" x2="1000" y2="180" stroke="#ff8f5e" strokeWidth="0.5" opacity="0.3" />
+          </svg>
+        </div>
+        
+        {/* Content */}
+        <div className="relative z-10 mx-auto max-w-6xl px-6 sm:px-10">
+          <div className="mt-16 grid items-center gap-10 sm:mt-20 lg:grid-cols-[minmax(0,1fr)_18rem]">
             <div>
+              <div
+                className={`scrim on-space w-full max-w-[34rem] ${
+                  trail.length > 0 && trail[0]?.href === "/" ? "ml-auto" : "mr-auto"
+                }`}
+                style={
+                  { "--scrim-to": trail.length > 1 && trail[1]?.href === "/" ? "left" : "right" } as React.CSSProperties & Record<string, string>
+                }
+              >
+                <p
+                  className={`mb-6 flex items-center gap-4 font-mono text-[10px] tracking-[0.2em] text-accent uppercase sm:mb-8 ${
+                    trail.length > 0 && trail[0]?.href === "/" ? "sm:flex-row-reverse" : ""
+                  }`}
+                  data-reveal
+                >
+                  <span className="whitespace-nowrap">{eyebrow}</span>
+                  <span aria-hidden="true" className={`${trail.length > 1 ? "leader sm:leader-left" : "leader"} w-16 sm:w-32`} />
+                </p>
+              </div>
+
               <h1 className="glow-text font-display text-[clamp(2.4rem,9vw,4.5rem)] leading-[0.95] tracking-tight text-balance">
                 {title}
               </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted" data-reveal>
                 {lede}
               </p>
             </div>
@@ -92,9 +144,9 @@ export function PageShell({
             </div>
           </div>
         </div>
+      </section>
 
-        <div className="mx-auto max-w-6xl px-6 pb-10 sm:px-10">{children}</div>
-      </main>
+      <div className="mx-auto max-w-6xl px-6 pb-10 sm:px-10">{children}</div>
     </>
   );
 }
@@ -123,7 +175,7 @@ function BreadcrumbData({ crumbs, current }: { crumbs: Crumb[]; current: string 
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: items,
-  }).replace(/</g, "\u003c");
+  }).replace(/</g, "\\u003c");
 
   return (
     <script

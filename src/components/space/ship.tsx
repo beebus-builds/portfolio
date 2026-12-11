@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import {
@@ -50,11 +50,106 @@ function isPerspective(camera: Camera): camera is PerspectiveCamera {
   return (camera as PerspectiveCamera).isPerspectiveCamera === true;
 }
 
+// Audio engine using Web Audio API with procedural synthesis
+class SpaceAudioEngine {
+  private context: AudioContext | null = null;
+  private masterNode: GainNode | null = null;
+  private engineOsc: OscillatorNode | null = null;
+  private thrusterOsc: OscillatorNode | null = null;
+  private thrusterGain: GainNode | null = null;
+
+  constructor() {
+    this.init = this.init.bind(this);
+    this.update = this.update.bind(this);
+    this.dispose = this.dispose.bind(this);
+  }
+
+  async init() {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      this.context = new AudioContext();
+      
+      // Create master gain
+      this.masterNode = this.context.createGain();
+      this.masterNode.gain.value = 0.3;
+      this.masterNode.connect(this.context.destination);
+
+      // Create engine hum oscillator (continuous low-frequency tone)
+      this.engineOsc = new OscillatorNode(this.context, {
+        type: "sine",
+        frequency: 60,
+      });
+      
+      const engineFilter = this.context.createBiquadFilter();
+      engineFilter.type = "lowpass";
+      engineFilter.frequency.value = 200;
+      
+      const engineGainNode = this.context.createGain();
+      engineGainNode.gain.value = 0.4;
+      
+      this.engineOsc.connect(engineFilter);
+      engineFilter.connect(engineGainNode);
+      engineGainNode.connect(this.masterNode);
+      this.engineOsc.start();
+
+      // Create thruster oscillator (transient sound during acceleration)
+      this.thrusterOsc = new OscillatorNode(this.context, {
+        type: "square",
+        frequency: 100,
+      });
+      
+      this.thrusterGain = this.context.createGain();
+      this.thrusterGain.gain.value = 0;
+
+      this.thrusterOsc.connect(this.thrusterGain);
+      this.thrusterGain.connect(this.masterNode);
+      this.thrusterOsc.start();
+
+    } catch (e) {
+      console.warn("Audio initialization failed:", e);
+    }
+  }
+
+  update(burn: number) {
+    if (!this.context || !this.thrusterOsc || !this.thrusterGain) return;
+
+    // Modulate thruster frequency based on burn intensity
+    const frequency = 80 + burn * 150;
+    this.thrusterOsc.frequency.setTargetAtTime(frequency, this.context.currentTime, 0.05);
+
+    // Smooth gain changes to avoid clicks
+    const targetGain = Math.max(0, 0.1 + burn * 0.4);
+    this.thrusterGain.gain.setTargetAtTime(targetGain, this.context.currentTime, 0.03);
+  }
+
+  dispose() {
+    try {
+      this.engineOsc?.stop();
+      this.thrusterOsc?.stop();
+      this.context?.close();
+    } catch (e) {
+      // Ignore disposal errors
+    }
+  }
+}
+
 export function Ship() {
   const { scene } = useGLTF(SHIP_URL);
   const group = useRef<Group>(null);
   const flame = useRef<Mesh>(null);
   const glow = useRef<PointLight>(null);
+  const audioEngine = useRef<SpaceAudioEngine | null>(null);
+
+  // Initialize audio on mount
+  useEffect(() => {
+    const engine = new SpaceAudioEngine();
+    audioEngine.current = engine;
+    engine.init();
+
+    return () => {
+      engine.dispose();
+    };
+  }, []);
 
   useFrame((state, delta) => {
     const group_ = group.current;
@@ -125,6 +220,13 @@ export function Ship() {
     }
     if (glow.current) glow.current.intensity = 6 + flight.burn * 26;
 
+    // Audio: update thruster sound based on burn
+    if (audioEngine.current) {
+      // Only play thruster effect when burn is significant (> 0.4)
+      const effectiveBurn = Math.max(0, flight.burn - 0.35);
+      audioEngine.current.update(effectiveBurn);
+    }
+
     // Widen the lens on a narrow screen, or the world and the ship fall
     // outside the frame; updated live so rotating a phone re-frames it.
     const targetFov = narrow ? 68 : 52;
@@ -174,7 +276,7 @@ export function Ship() {
         <primitive object={scene} />
 
         {/* exhaust plume, pointing back down +Z behind the engines */}
-        <mesh ref={flame} position={[0, -0.15, 5.4]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh position={[0, -0.15, 5.4]} rotation={[-Math.PI / 2, 0, 0]}>
           <coneGeometry args={[0.85, 5.5, 20, 1, true]} />
           <meshBasicMaterial
             color="#ff9a44"
@@ -196,7 +298,6 @@ export function Ship() {
         </mesh>
 
         <pointLight
-          ref={glow}
           position={[0, 0, 6]}
           color="#ff8a3d"
           intensity={10}

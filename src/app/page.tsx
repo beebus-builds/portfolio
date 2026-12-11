@@ -107,67 +107,131 @@ export default function Home() {
       <StructuredData />
       <SpaceStage />
 
-      <main id="main" className="relative z-10">
-        <Stop id="top" side="left" world="Saturn">
-          <div className="mb-5 flex items-center gap-3" data-reveal>
-            <Image
-              src="/icon.jpg"
-              alt=""
-              width={52}
-              height={52}
-              priority
-              className="size-12 rounded-full border border-line object-cover object-[center_40%]"
-            />
-            <p className="font-mono text-[10px] tracking-[0.16em] text-accent uppercase">
-              {profile.role} · {profile.status}
+      {/* Hero section with constellation background */}
+      <section className="relative min-h-screen flex items-center justify-center pt-32 sm:pt-40">
+        {/* Constellation background */}
+        <div 
+          className="absolute inset-0 overflow-hidden pointer-events-none opacity-30"
+          aria-hidden="true"
+        >
+          <svg 
+            className="absolute w-full h-full" 
+            viewBox="0 0 1200 800"
+            preserveAspectRatio="none"
+          >
+            {/* Deep space gradient */}
+            <defs>
+              <linearGradient id="starfieldHero" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#080b12" />
+                <stop offset="50%" stopColor="#101722" />
+                <stop offset="100%" stopColor="#080b12" />
+              </linearGradient>
+              <radialGradient id="nebula" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#e8ad58" stopOpacity="0.1" />
+                <stop offset="100%" stopColor="#e8ad58" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="1200" height="800" fill="url(#starfieldHero)" />
+            
+            {/* Nebula clouds */}
+            <circle cx="200" cy="200" r="120" fill="url(#nebula)" />
+            <circle cx="800" cy="300" r="150" fill="url(#nebula)" />
+            
+            {/* Constellation points */}
+            {Array.from({ length: 60 }).map((_, i) => {
+              const x = Math.random() * 1200;
+              const y = Math.random() * 800;
+              const size = Math.random() * 1.5 + 0.3;
+              const opacity = Math.random() * 0.4 + 0.3;
+              return (
+                <circle
+                  key={i}
+                  cx={x}
+                  cy={y}
+                  r={size}
+                  fill="#ffffff"
+                  opacity={opacity}
+                />
+              );
+            })}
+            
+            {/* Constellation lines */}
+            <g stroke="#e8ad58" strokeWidth="0.3" opacity="0.2">
+              <line x1="300" y1="200" x2="400" y2="250" />
+              <line x1="400" y1="250" x2="500" y2="220" />
+              <line x1="100" y1="400" x2="200" y2="450" />
+              <line x1="700" y1="300" x2="800" y2="350" />
+              <line x1="600" y1="100" x2="700" y2="150" />
+            </g>
+          </svg>
+        </div>
+        
+        {/* Content */}
+        <main id="main" className="relative z-10 mx-auto max-w-6xl px-6 sm:px-10">
+          <Stop id="top" side="left" world="Saturn">
+            <div className="mb-5 flex items-center gap-3" data-reveal>
+              <Image
+                src="/icon.jpg"
+                alt=""
+                width={52}
+                height={52}
+                priority
+                className="size-12 rounded-full border border-line object-cover object-[center_40%]"
+              />
+              <p className="font-mono text-[10px] tracking-[0.16em] text-accent uppercase">
+                {profile.role} · {profile.status}
+              </p>
+            </div>
+
+            <h1
+              className="glow-text mt-4 w-full font-display text-[clamp(2.5rem,11vw,6.5rem)] leading-[0.9] tracking-tight sm:mt-5 sm:w-[118%] sm:leading-[0.86]"
+              data-reveal
+            >
+              {profile.name}
+            </h1>
+
+            <p className="mt-7 max-w-lg text-lg leading-relaxed text-muted" data-reveal>
+              {profile.intro}
             </p>
-          </div>
 
-          <h1
-            className="glow-text mt-4 w-full font-display text-[clamp(2.5rem,11vw,6.5rem)] leading-[0.9] tracking-tight sm:mt-5 sm:w-[118%] sm:leading-[0.86]"
-            data-reveal
-          >
-            {profile.name}
-          </h1>
+            <div className="mt-9 flex flex-wrap items-center gap-4" data-reveal>
+              <Link
+                href="/work"
+                className="rounded border border-accent bg-accent px-5 py-2.5 font-mono text-[11px] tracking-[0.14em] text-void uppercase transition hover:border-star hover:bg-star"
+              >
+                See the work
+              </Link>
+              <Link
+                href="/about"
+                className="rounded border border-line px-5 py-2.5 font-mono text-[11px] tracking-[0.14em] text-star uppercase transition hover:border-accent hover:text-accent"
+              >
+                About me
+              </Link>
+            </div>
 
-          <p className="mt-7 max-w-lg text-lg leading-relaxed text-muted" data-reveal>
-            {profile.intro}
-          </p>
+            <dl className="mt-10 flex flex-wrap gap-x-8 gap-y-4" data-reveal>
+              {readouts.map((item) => (
+                <div key={item.label}>
+                  <dt className="font-mono text-[9px] tracking-[0.14em] text-muted uppercase">
+                    {item.label}
+                  </dt>
+                  <dd className="mt-1.5 text-sm text-star">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
 
-          <div className="mt-9 flex flex-wrap items-center gap-4" data-reveal>
-            <Link
-              href="/work"
-              className="rounded border border-accent bg-accent px-5 py-2.5 font-mono text-[11px] tracking-[0.14em] text-void uppercase transition hover:border-star hover:bg-star"
+            <p
+              className="scroll-cue mt-12 flex items-center gap-3 font-mono text-[10px] tracking-[0.18em] text-muted uppercase"
+              aria-hidden="true"
             >
-              See the work
-            </Link>
-            <Link
-              href="/about"
-              className="rounded border border-line px-5 py-2.5 font-mono text-[11px] tracking-[0.14em] text-star uppercase transition hover:border-accent hover:text-accent"
-            >
-              About me
-            </Link>
-          </div>
+              <span>↓</span> Scroll to explore
+            </p>
+          </Stop>
+        </main>
+      </section>
 
-          <dl className="mt-10 flex flex-wrap gap-x-8 gap-y-4" data-reveal>
-            {readouts.map((item) => (
-              <div key={item.label}>
-                <dt className="font-mono text-[9px] tracking-[0.14em] text-muted uppercase">
-                  {item.label}
-                </dt>
-                <dd className="mt-1.5 text-sm text-star">{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <p
-            className="scroll-cue mt-12 flex items-center gap-3 font-mono text-[10px] tracking-[0.18em] text-muted uppercase"
-            aria-hidden="true"
-          >
-            <span>↓</span> Scroll to fly
-          </p>
-        </Stop>
-
+      {/* Rest of the page content */}
+      <main id="main" className="relative z-10">
         <Stop id="about" side="right" world="Earth">
           <Head index="01" label="About" side="right" title="Who you'd be working with" />
 
