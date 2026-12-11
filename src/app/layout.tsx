@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Inter, Instrument_Serif, Anonymous_Pro } from "next/font/google";
 import { PageEffects } from "@/components/effects";
 import { FloatingWhatsApp } from "@/components/floating-whatsapp";
 import { SiteFooter } from "@/components/site-footer";
@@ -22,9 +22,11 @@ const display = Instrument_Serif({
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
+const mono = Anonymous_Pro({
   subsets: ["latin"],
-  variable: "--font-jetbrains",
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-anonymous",
   display: "swap",
 });
 
