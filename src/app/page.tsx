@@ -93,8 +93,8 @@ function More({ href, children }: { href: string; children: React.ReactNode }) {
 }
 
 const readouts = [
-  { label: "Based in", value: profile.location },
-  { label: "Time zone", value: profile.timezone },
+  { label: "Based in", value: "Bhaktapur, Nepal" },
+  { label: "Studying", value: "BIT · 8th semester" },
   { label: "Works", value: "Remotely, anywhere" },
   { label: "Right now", value: profile.status },
 ];
@@ -237,15 +237,17 @@ export default function Home() {
 
           <div className="mt-7 space-y-5">
             <p className="text-lg leading-relaxed text-muted" data-reveal>
-              I got into this the ordinary way. I wanted a website, I found
-              WordPress, and I broke it — then broke it again on purpose to
-              find out why.
+              I am in the last semester of BIT at Bhaktapur Multiple Campus,
+              under Tribhuvan University. Eight semesters of C, data structures,
+              databases, networks and system administration — which is where the
+              habit of asking what a thing actually costs comes from.
             </p>
             <p className="text-lg leading-relaxed text-muted" data-reveal>
-              That was 2020. Since then I have learned most of what I know by
-              shipping real things for real people: an encrypted voting
-              platform, a pharmacy finder, portfolio sites for teachers who
-              had never deployed anything.
+              Most of what I know came from shipping rather than from lectures:
+              an encrypted voting platform, a pharmacy finder for slow
+              connections, portfolio sites for teachers who had never deployed
+              anything. A project with a real user tells you whether you
+              understood the coursework.
             </p>
           </div>
 
@@ -256,7 +258,7 @@ export default function Home() {
           <Head index="02" label="Work" side="left" title="Things I have actually built" />
 
           <p className="mt-7 text-lg leading-relaxed text-muted" data-reveal>
-            Real systems with real users. Three of the six are below — each one
+            Real systems with real users. Three of them are below — each one
             has its own page explaining the problem, what I built, and how it
             turned out.
           </p>
@@ -277,7 +279,7 @@ export default function Home() {
             ))}
           </ul>
 
-          <More href="/work">All six projects</More>
+          <More href="/work">All {projects.length} projects</More>
         </Stop>
 
         <Stop id="path" side="right" world="Jupiter">
@@ -285,18 +287,19 @@ export default function Home() {
 
           <div className="mt-7 space-y-5">
             <p className="text-lg leading-relaxed text-muted" data-reveal>
-              Self-taught WordPress and PHP for local businesses from 2020.
-              A BSc in Computing in Kathmandu from 2022, where I led the build
-              of the voting platform the campus now uses.
+              Two years marketing laptops, desktops and mobile phones from 2022.
+              Then a year as a mid-level web developer at SmartSites Nepal, and a
+              BIT at Bhaktapur Multiple Campus that I am finishing now.
             </p>
             <p className="text-lg leading-relaxed text-muted" data-reveal>
-              Independent full-stack work since 2024 — usually as the only
-              developer on a project, which means the interface, the API, the
-              database and the deploy are all mine.
+              Independent work since 2024, usually as the only developer on a
+              project — the interface, the API, the database and the deploy are
+              all mine.
             </p>
           </div>
 
           <More href="/experience">The full timeline</More>
+          <More href="/education">The degree, paper by paper</More>
         </Stop>
 
         <Stop id="toolkit" side="left" world="Neptune">
@@ -304,8 +307,10 @@ export default function Home() {
 
           <p className="mt-7 text-lg leading-relaxed text-muted" data-reveal>
             Next.js and TypeScript for applications, PostgreSQL underneath,
-            Tailwind for interfaces, and PHP and WordPress when someone needs
-            to edit their own site. Four groups, and what each is for:
+            Tailwind for interfaces, and PHP and WordPress when someone needs to
+            edit their own site. Under that, the BIT papers that matter: data
+            structures and algorithms, computer networks, and system
+            administration. Five groups, and what each is for:
           </p>
 
           <dl className="mt-8 space-y-4">
@@ -359,8 +364,9 @@ export default function Home() {
           <Head index="07" label="Contact" side="right" title="Say hello" />
 
           <p className="mt-7 text-lg leading-relaxed text-muted" data-reveal>
-            I am open to freelance projects and full-time roles. Tell me what
-            you are building and where it hurts — {profile.responseWindow}.
+            I am finishing a BIT and open to junior and mid-level roles and
+            freelance projects. Tell me what you are building and where it hurts
+            — {profile.responseWindow}.
           </p>
 
           <a

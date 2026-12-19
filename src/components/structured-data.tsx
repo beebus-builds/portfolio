@@ -1,4 +1,4 @@
-import { experience, profile, projects, skillGroups } from "@/lib/content";
+import { education, experience, profile, projects, skillGroups } from "@/lib/content";
 import { absolute, profiles, site, siteUrl } from "@/lib/site";
 import { posts } from "@/lib/writing";
 
@@ -8,6 +8,7 @@ const pages = [
   { name: "Work", path: "/work" },
   { name: "Writing", path: "/writing" },
   { name: "Experience", path: "/experience" },
+  { name: "Education", path: "/education" },
   { name: "Skills", path: "/skills" },
   { name: "FAQ", path: "/faq" },
   { name: "Contact", path: "/contact" },
@@ -42,7 +43,8 @@ export function StructuredData() {
       sameAs: [...profiles],
       address: {
         "@type": "PostalAddress",
-        addressLocality: "Sindhuli",
+        addressLocality: "Bhaktapur",
+        addressRegion: "Bagmati",
         addressCountry: "NP",
       },
       nationality: { "@type": "Country", name: "Nepal" },
@@ -50,9 +52,11 @@ export function StructuredData() {
       knowsAbout: skillGroups.flatMap((group) =>
         group.skills.map((skill) => skill.name),
       ),
-      alumniOf: {
-        "@type": "EducationalOrganization",
-        name: "BSc Computing",
+      // Still studying, so this is an affiliation rather than `alumniOf`.
+      affiliation: {
+        "@type": "CollegeOrUniversity",
+        name: education.institution,
+        parentOrganization: { "@type": "CollegeOrUniversity", name: education.university },
       },
       worksFor: {
         "@type": "Organization",
@@ -95,6 +99,42 @@ export function StructuredData() {
       inLanguage: site.language,
     },
 
+    // The degree as a programme, not just a name on a CV. It points at the
+    // same college the Person is affiliated with, and lists the papers the
+    // education page shows in full.
+    {
+      "@type": "EducationalOccupationalProgram",
+      "@id": absolute("/education#bit"),
+      name: `${education.program} (${education.abbreviation})`,
+      description: education.summary,
+      educationalCredentialAwarded: education.program,
+      timeToComplete: "P4Y",
+      programType: "Undergraduate",
+      url: absolute("/education"),
+      provider: {
+        "@type": "CollegeOrUniversity",
+        "@id": absolute("/education#college"),
+        name: education.institution,
+        parentOrganization: {
+          "@type": "CollegeOrUniversity",
+          name: education.university,
+        },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Bhaktapur",
+          addressCountry: "NP",
+        },
+      },
+      hasCourse: education.semesters.flatMap((semester) =>
+        semester.courses.map((course) => ({
+          "@type": "Course",
+          name: course.title,
+          ...(course.code ? { courseCode: course.code } : {}),
+          educationalCredentialAwarded: education.program,
+        })),
+      ),
+    },
+
     // Each project as its own addressable creative work. Now that every
     // project has a real page, the @id points at that page rather than at an
     // anchor on this one — the same id the project page's own CreativeWork
@@ -112,12 +152,19 @@ export function StructuredData() {
       ...(project.url ? { sameAs: [project.url] } : {}),
     })),
 
-    ...experience.map((role) => ({
-      "@type": "OrganizationRole",
-      roleName: role.role,
-      startDate: role.period.split(" — ")[0],
-      description: role.points.join(" "),
-    })),
+    ...experience.map((role) => {
+      // Only periods that start with a year can be dates; "Final year" cannot.
+      const [start, end] = role.period.split(" — ");
+      const dated = /^\d{4}$/.test(start ?? "");
+
+      return {
+        "@type": "OrganizationRole",
+        roleName: role.role,
+        description: role.points.join(" "),
+        ...(dated ? { startDate: start } : {}),
+        ...(dated && end && /^\d{4}$/.test(end) ? { endDate: end } : {}),
+      };
+    }),
 
     // The field notes live under one Blog node, and each note declares itself
     // a BlogPosting with a matching @id on its own page. An engine can follow

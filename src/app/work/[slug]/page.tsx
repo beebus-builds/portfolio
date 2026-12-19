@@ -9,7 +9,7 @@ interface Params {
   params: Promise<{ slug: string }>;
 }
 
-/** Six known projects, so every project page is built once at deploy time. */
+/** Every project is a page, built once at deploy time. */
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
 }

@@ -17,7 +17,7 @@ export const siteUrl = "https://devbibash.vercel.app";
 
 export const site = {
   url: siteUrl,
-  name: "Bibash Poudel — Creative Developer",
+  name: "Bibash Poudel — Web Developer & BIT Student",
   shortName: "Bibash Poudel",
   locale: "en_US",
   language: "en",
@@ -25,26 +25,28 @@ export const site = {
   /**
    * The one-sentence answer to "who is this?". Kept under ~155 characters so
    * search engines show it whole, and front-loaded with the facts an answer
-   * engine needs: name, role, stack, place.
+   * engine needs: name, role, place.
    */
   description:
-    "Bibash Poudel is a creative full-stack developer in Sindhuli, Nepal, building web products with Next.js, TypeScript, React and WordPress.",
+    "Bibash Poudel is a web developer and final-year BIT student at Bhaktapur Multiple Campus, Tribhuvan University, in Bhaktapur, Nepal.",
 
   /** A longer form for social cards and the structured-data graph. */
   longDescription:
-    "Portfolio of Bibash Poudel, a creative full-stack developer based in Sindhuli, Nepal. Specialising in Next.js, TypeScript, React, Node.js, PostgreSQL and WordPress, with work spanning encrypted online voting, healthcare logistics and custom WordPress themes and plugins.",
+    "Portfolio of Bibash Poudel, a web developer and final-year Bachelor of Information Technology (BIT) student at Bhaktapur Multiple Campus, Tribhuvan University, based in Lokanthali, Bhaktapur, Nepal. He builds with Next.js, TypeScript, React, Node.js, PostgreSQL and WordPress, and has worked as a mid-level web developer at SmartSites Nepal. His coursework covers data structures and algorithms, computer networks, and network and system administration.",
 
   /** Terms the site should actually be findable for, not a keyword dump. */
   keywords: [
     "Bibash Poudel",
-    "creative developer",
+    "BIT student Nepal",
+    "Bachelor of Information Technology Tribhuvan University",
+    "Bhaktapur Multiple Campus",
     "full-stack developer Nepal",
     "Next.js developer",
     "TypeScript developer",
     "React developer Nepal",
     "WordPress developer Nepal",
     "freelance web developer Nepal",
-    "Sindhuli developer",
+    "Bhaktapur developer",
     "three.js portfolio",
   ],
 } as const;

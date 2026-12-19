@@ -27,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/about", priority: 0.8, changeFrequency: "yearly" },
     { path: "/contact", priority: 0.8, changeFrequency: "yearly" },
     { path: "/experience", priority: 0.7, changeFrequency: "yearly" },
+    { path: "/education", priority: 0.8, changeFrequency: "yearly" },
     { path: "/resume", priority: 0.8, changeFrequency: "yearly" },
     { path: "/skills", priority: 0.7, changeFrequency: "yearly" },
     { path: "/faq", priority: 0.7, changeFrequency: "yearly" },

@@ -6,12 +6,12 @@ import { principles, profile, story, values } from "@/lib/content";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Bibash Poudel is a full-stack developer in Sindhuli, Nepal. How he started with a broken WordPress site in 2020 and ended up building encrypted voting platforms.",
+    "Bibash Poudel is a web developer and final-year BIT student at Bhaktapur Multiple Campus, Tribhuvan University. How the degree, the work history and the projects fit together.",
   alternates: { canonical: "/about" },
   openGraph: {
     title: "About Bibash Poudel",
     description:
-      "How a broken WordPress site in the hills of Sindhuli turned into a career building web applications.",
+      "A BIT degree at Bhaktapur Multiple Campus, a year at SmartSites Nepal, and a habit of shipping the coursework.",
     url: "/about",
   },
 };
@@ -21,8 +21,8 @@ export default function AboutPage() {
     <PageShell
       eyebrow="About"
       world="about"
-      title="I build things for the web, and I started by breaking them"
-      lede="The short version: I am a full-stack developer in Sindhuli, Nepal. I build the part you click and the part that keeps it running, and I have been doing it since 2020."
+      title="I am finishing a BIT, and building for the web while I do it"
+      lede="The short version: I am in the last semester of BIT at Bhaktapur Multiple Campus, Tribhuvan University, and I build websites and web apps alongside it — from Bhaktapur, with teams anywhere."
     >
       <section aria-labelledby="story-title" className="mt-10">
         <h2 id="story-title" className="sr-only">
@@ -83,12 +83,19 @@ export default function AboutPage() {
           >
             the projects I have shipped
           </Link>
-          , and the route that got me here is on{" "}
+          . The route that got me here — degree, jobs, freelance work — is on{" "}
           <Link
             href="/experience"
             className="text-star underline decoration-accent/50 underline-offset-4 hover:decoration-accent"
           >
             the experience page
+          </Link>
+          , and every paper in the degree is on{" "}
+          <Link
+            href="/education"
+            className="text-star underline decoration-accent/50 underline-offset-4 hover:decoration-accent"
+          >
+            the education page
           </Link>
           .
         </p>
@@ -98,9 +105,10 @@ export default function AboutPage() {
         <h2 id="facts-title" className="font-mono text-[10px] tracking-[0.24em] text-accent uppercase">
           The practical details
         </h2>
-        <dl className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[
             { term: "Based in", detail: profile.location },
+            { term: "Studying", detail: "BIT, 8th semester — Bhaktapur Multiple Campus (TU)" },
             { term: "Time zone", detail: `${profile.timezone} — overlaps Europe and Australia` },
             { term: "Working", detail: "Remotely, with teams anywhere" },
             { term: "Right now", detail: profile.status },
@@ -117,7 +125,7 @@ export default function AboutPage() {
 
       <NextStep
         title="Want the work rather than the words?"
-        body="Six projects, each written up with what the problem was, what I built, and what came out of it."
+        body="Every project is written up with what the problem was, what I built, and what came out of it."
         href="/work"
         action="See the work"
       />

@@ -11,6 +11,7 @@ export const worlds = {
   work: { texture: "/textures/planets/mars.webp", tint: "#ff8f5e" },
   project: { texture: "/textures/planets/mars.webp", tint: "#ff8f5e" },
   experience: { texture: "/textures/planets/jupiter.webp", tint: "#ffcf9b" },
+  education: { texture: "/textures/planets/saturn.webp", tint: "#e8c88a" },
   skills: { texture: "/textures/planets/neptune.webp", tint: "#7aa8ff" },
   faq: { texture: "/textures/planets/mercury.webp", tint: "#d9c6a8" },
   // Warm bone rather than the blue-lavender it used to be: that hue was the

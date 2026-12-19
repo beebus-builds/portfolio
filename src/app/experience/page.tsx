@@ -6,12 +6,12 @@ import { experience } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Experience",
   description:
-    "Bibash Poudel's path from self-taught WordPress work in 2020 to independent full-stack development, alongside a BSc in Computing in Kathmandu.",
+    "Bibash Poudel's path from marketing laptops, desktops and mobile phones in 2022 to mid-level web development at SmartSites Nepal in 2025–2026, alongside a BIT at Bhaktapur Multiple Campus.",
   alternates: { canonical: "/experience" },
   openGraph: {
     title: "Experience — Bibash Poudel",
     description:
-      "From breaking local business sites in 2020 to building encrypted voting for a university campus.",
+      "Two years in digital product marketing, a year as a mid-level web developer at SmartSites Nepal, and a BIT in progress.",
     url: "/experience",
   },
 };
@@ -21,8 +21,8 @@ export default function ExperiencePage() {
     <PageShell
       eyebrow="Experience"
       world="experience"
-      title="A fairly straight line, from broken sites to encrypted ballots"
-      lede="Five years, three stages, and no part of it planned in advance. Here is what I was doing and what I was learning at each point."
+      title="A degree, two years in marketing, and a year in a dev team"
+      lede="Four years, four stages, and no part of it planned in advance. Here is what I was doing and what I was learning at each point."
     >
       <ol className="mt-12 border-l border-line pl-7 sm:pl-9">
         {experience.map((role) => (
@@ -68,6 +68,13 @@ export default function ExperiencePage() {
         >
           the work page
         </Link>
+        , the degree behind it is laid out paper by paper on{" "}
+        <Link
+          href="/education"
+          className="text-star underline decoration-accent/50 underline-offset-4 hover:decoration-accent"
+        >
+          the education page
+        </Link>
         , and the tools I reach for are listed under{" "}
         <Link
           href="/skills"
@@ -80,7 +87,7 @@ export default function ExperiencePage() {
 
       <NextStep
         title="Looking for someone to join a team?"
-        body="I'm open to both freelance projects and full-time roles, working remotely from Nepal with teams anywhere."
+        body="I'm finishing the last semester of BIT, so I'm open to junior and mid-level roles and freelance work — remotely from Nepal with teams anywhere."
         href="/contact"
         action="Start a conversation"
       />

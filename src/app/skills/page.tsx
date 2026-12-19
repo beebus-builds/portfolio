@@ -6,7 +6,7 @@ import { skillGroups, techStack } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Skills",
   description:
-    "What Bibash Poudel works with: Next.js, React, TypeScript, Node.js, PostgreSQL, Tailwind CSS, Three.js, PHP and WordPress — and what each is actually used for.",
+    "What Bibash Poudel works with: data structures and algorithms, computer networks and network system administration from his BIT, plus Next.js, React, TypeScript, PostgreSQL, PHP and WordPress.",
   alternates: { canonical: "/skills" },
   openGraph: {
     title: "Skills — Bibash Poudel",
@@ -22,7 +22,7 @@ export default function SkillsPage() {
       eyebrow="Skills"
       world="skills"
       title="What I work with, and what I use it for"
-      lede="A list of technologies tells you very little on its own, so this one says what each group is actually for. Everything here is in use in a project on this site."
+      lede="A list of technologies tells you very little on its own, so this one says what each group is actually for. The course codes point at the BIT paper each foundation came from."
     >
       <div className="mt-14 grid gap-14 sm:grid-cols-2 sm:gap-x-16">
         {skillGroups.map((group) => (
@@ -69,13 +69,20 @@ export default function SkillsPage() {
         </ul>
 
         <p className="mt-8 max-w-2xl leading-relaxed text-muted">
-          If you want to see these used rather than listed, every one of them
-          appears in{" "}
+          If you want to see these used rather than listed, the projects I have
+          shipped are the best place to start.{" "}
           <Link
             href="/work"
             className="text-star underline decoration-accent/50 underline-offset-4 hover:decoration-accent"
           >
-            one of the six projects
+            the projects I have shipped
+          </Link>
+          . The papers behind the first group are listed semester by semester on{" "}
+          <Link
+            href="/education"
+            className="text-star underline decoration-accent/50 underline-offset-4 hover:decoration-accent"
+          >
+            the education page
           </Link>
           .
         </p>

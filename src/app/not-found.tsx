@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const destinations = [
   { href: "/", label: "Home", note: "Start from the beginning" },
-  { href: "/work", label: "Work", note: "Six projects, written up" },
+  { href: "/work", label: "Work", note: "Projects, written up" },
   { href: "/about", label: "About", note: "Who I am and how I work" },
   { href: "/contact", label: "Contact", note: "Ask me directly" },
 ];

@@ -18,7 +18,7 @@ import { profile } from "@/lib/content";
  *  2. Copies the address in one click, for anyone who would rather paste it
  *     somewhere else than hand the page control of their mail client.
  *  3. Says what time it is where he lives. "Replies within a day" is a claim;
- *     a clock showing 11pm in Sindhuli is a reason to believe it, and it
+ *     a clock showing 11pm in Bhaktapur is a reason to believe it, and it
  *     quietly tells a stranger they are writing to a person in a place.
  */
 

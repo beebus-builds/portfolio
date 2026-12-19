@@ -6,12 +6,12 @@ import { projects } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Work",
   description:
-    "Six projects by Bibash Poudel: an encrypted university voting platform, a pharmacy finder for low-bandwidth users, portfolio tooling for teachers, and custom WordPress work.",
+    "Projects by Bibash Poudel: an encrypted university voting platform, a pharmacy finder for low-bandwidth users, transport tracking, a trilingual newsroom, portfolio tooling for teachers, and custom WordPress work.",
   alternates: { canonical: "/work" },
   openGraph: {
     title: "Work by Bibash Poudel",
     description:
-      "Encrypted voting, pharmacy logistics, teacher portfolios and custom WordPress — six projects, written up properly.",
+      "Real systems with real users, each written up properly: the problem, the approach and what actually came out of it.",
     url: "/work",
   },
 };
@@ -21,7 +21,7 @@ export default function WorkPage() {
     <PageShell
       eyebrow="Work"
       world="work"
-      title="Six things I built, and what each one taught me"
+      title="Things I built, and what each one taught me"
       lede="These are real systems with real users, not practice projects. Each has its own page explaining what the problem was, how I approached it, and what actually came out of it."
     >
       <ol className="mt-12 space-y-0">
