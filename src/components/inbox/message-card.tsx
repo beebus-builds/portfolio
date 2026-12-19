@@ -75,12 +75,12 @@ export function MessageCard({ message, onUpdated }: MessageCardProps) {
         </div>
         <button
           onClick={() => {
-            setIsOpen(true);
+            setIsOpen((open) => !open);
             if (!message.is_read) markRead();
           }}
           className="font-mono text-[10px] tracking-[0.18em] text-accent underline decoration-accent/50 underline-offset-2 hover:text-accent"
         >
-          View
+          {isOpen ? "Hide" : "View"}
         </button>
       </div>
 
@@ -89,8 +89,8 @@ export function MessageCard({ message, onUpdated }: MessageCardProps) {
         {message.name} &middot; <a href={`mailto:${message.email}`} className="text-accent underline decoration-accent/50 underline-offset-2 hover:text-accent">{message.email}</a>
       </p>
 
-      <div className="mt-3 mb-4 text-sm text-muted">
-        {shortContent}
+      <div className="mt-3 mb-4 whitespace-pre-wrap text-sm text-muted">
+        {isOpen ? message.content : shortContent}
       </div>
 
       <div className="flex items-center gap-2">

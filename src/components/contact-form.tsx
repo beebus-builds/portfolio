@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 
-interface ContactFormProps {}
-
 export function ContactForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "error">(
     "idle",

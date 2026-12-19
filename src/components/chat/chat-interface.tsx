@@ -17,7 +17,6 @@ export function ChatInterface() {
         "Hey — I'm trained on Bibash's portfolio. Ask me about his projects, skills, experience, or anything else on the site.",
     },
   ]);
-  const [inputValue, setInputValue] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 

@@ -1,16 +1,21 @@
 import { OpenAI } from "openai";
 import { streamText } from "ai";
 import { openai } from "@ai-sdk/openai";
-import { sql, query } from "./db";
+import { query } from "./db";
 
 /**
  * OpenAI client for embeddings. The chat model is handled by the AI SDK
  * (streaming + tool support), but embeddings are a simple one-off call so
  * the raw client is clearer here.
  */
-const openaiClient = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+let openaiClient: OpenAI | null = null;
+
+function getOpenAIClient() {
+  if (!openaiClient) {
+    openaiClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+  return openaiClient;
+}
 
 /** Embedding model — small, cheap, good enough for portfolio-scale content. */
 export const EMBEDDING_MODEL = "text-embedding-3-small";
@@ -20,12 +25,14 @@ export const EMBEDDING_DIMENSIONS = 1536;
  * Generate an embedding vector for a piece of text.
  */
 export async function embedText(text: string): Promise<number[]> {
-  const response = await openaiClient.embeddings.create({
+  const response = await getOpenAIClient().embeddings.create({
     model: EMBEDDING_MODEL,
     input: text,
     dimensions: EMBEDDING_DIMENSIONS,
   });
-  return response.data[0].embedding;
+  const embedding = response.data[0];
+  if (!embedding) throw new Error("No embedding returned");
+  return embedding.embedding;
 }
 
 /**
@@ -144,7 +151,7 @@ export async function searchSimilar({
     title: string;
     content: string;
     metadata: Record<string, unknown>;
-    distance: string;
+    similarity: string;
   }>(
     `
       SELECT

@@ -8,10 +8,11 @@ const patchSchema = z.object({
 
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const messageId = Number(params.id);
+    const { id } = await params;
+    const messageId = Number(id);
     if (!messageId) {
       return new Response(JSON.stringify({ error: "Invalid message id" }), {
         status: 400,

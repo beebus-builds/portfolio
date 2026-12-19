@@ -1,4 +1,4 @@
-import { sql, query } from "@/lib/db";
+import { query } from "@/lib/db";
 import { z } from "zod";
 
 const createMessageSchema = z.object({
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
     );
 
     return new Response(
-      JSON.stringify({ id: row.id, ok: true }),
+      JSON.stringify({ id: row?.id, ok: true }),
       { status: 201, headers: { "Content-Type": "application/json" } },
     );
   } catch (error) {
