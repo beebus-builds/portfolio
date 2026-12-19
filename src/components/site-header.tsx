@@ -18,15 +18,27 @@ import { profile } from "@/lib/content";
 export const navItems = [
   { href: "/about", label: "About" },
   { href: "/work", label: "Work" },
-  { href: "/writing", label: "Writing" },
+  { href: "/education", label: "Education" },
   { href: "/experience", label: "Experience" },
+  { href: "/writing", label: "Writing" },
   { href: "/resume", label: "Resume" },
   { href: "/skills", label: "Skills" },
   { href: "/faq", label: "FAQ" },
+  { href: "/chat", label: "Chat" },
   { href: "/contact", label: "Contact" },
 ];
 
-const primaryNavItems = navItems.slice(0, 4);
+/**
+ * The header has room for four links before it collides with the name and the
+ * contact button. Education earns one of them; the rest live in the mobile
+ * menu and the footer, which between them list every page.
+ */
+const primaryNavItems = [
+  { href: "/about", label: "About" },
+  { href: "/work", label: "Work" },
+  { href: "/education", label: "Education" },
+  { href: "/experience", label: "Experience" },
+];
 
 export function SiteHeader() {
   const pathname = usePathname();
