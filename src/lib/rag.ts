@@ -1,18 +1,16 @@
-import { streamText } from "ai";
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { query } from "./db";
 
 /**
  * The portfolio assistant runs on Google Gemini — free tier, no OpenAI bill.
- * Chat goes through the AI SDK's Google provider (streaming); embeddings are a
- * plain REST call below, so no second SDK is needed for them.
+ * Both the chat stream and the embeddings are plain REST calls against the
+ * Gemini API: the AI SDK's Google provider stalled on the 3.x-generation
+ * streams (awaiting `.text` raced fast-completing streams; iteration hung on
+ * large prompts), and a small hand-rolled SSE parser is fully controllable.
  */
-const google = createGoogleGenerativeAI({
-  apiKey: process.env.GEMINI_API_KEY,
-});
 
-/** Chat model — fast and far more than a portfolio Q&A needs. */
-export const CHAT_MODEL = "gemini-2.5-flash";
+/** Chat model — fast and far more than a portfolio Q&A needs.
+ *  (gemini-2.5-flash was retired for new keys; 3.5-flash is its successor.) */
+export const CHAT_MODEL = "gemini-3.5-flash";
 
 /** Embedding model — 1536 dims, matching the pgvector column. */
 export const EMBEDDING_MODEL = "gemini-embedding-001";
@@ -226,7 +224,11 @@ Rules:
 }
 
 /**
- * Generate a streaming chat response using retrieved context.
+ * Generate a streaming chat answer using retrieved context.
+ *
+ * Returns a ReadableStream of plain-text chunks, parsed straight from
+ * Gemini's SSE endpoint. Thinking is kept at "low" so answers arrive in
+ * seconds — the default thinking level can take minutes on a full context.
  */
 export async function generateChatResponse({
   message,
@@ -234,24 +236,90 @@ export async function generateChatResponse({
 }: {
   message: string;
   conversationHistory?: Array<{ role: "user" | "assistant"; content: string }>;
-}) {
+}): Promise<ReadableStream<Uint8Array>> {
   const results = await searchSimilar({ queryText: message, limit: 6 });
   const context = results.map((r) => r.content);
 
   const systemPrompt = buildSystemPrompt(context);
 
-  const messages = [
-    { role: "system" as const, content: systemPrompt },
-    ...conversationHistory.map((m) => ({
-      role: m.role as "user" | "assistant",
-      content: m.content,
-    })),
-    { role: "user" as const, content: message },
-  ];
+  // Gemini uses "model" for assistant turns. Drop leading assistant turns so
+  // the conversation starts with the user, as the API expects.
+  const contents: Array<{ role: "user" | "model"; parts: Array<{ text: string }> }> =
+    conversationHistory.map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }],
+    }));
+  while (contents.length > 0 && contents[0]!.role === "model") contents.shift();
+  contents.push({ role: "user", parts: [{ text: message }] });
 
-  return streamText({
-    model: google(CHAT_MODEL),
-    messages,
+  const response = await fetch(
+    `${GEMINI_API}/models/${CHAT_MODEL}:streamGenerateContent?alt=sse`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": process.env.GEMINI_API_KEY ?? "",
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents,
+        generationConfig: {
+          thinkingConfig: { thinkingLevel: "low" },
+          maxOutputTokens: 1024,
+        },
+      }),
+    },
+  );
+
+  if (!response.ok || !response.body) {
+    const detail = (await response.text()).slice(0, 300);
+    throw new Error(`Gemini chat failed (${response.status}): ${detail}`);
+  }
+
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const body = response.body;
+
+  return new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const reader = body.getReader();
+      let buffer = "";
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const payload = line.slice(5).trim();
+            if (!payload) continue;
+            let json: {
+              candidates?: Array<{
+                content?: { parts?: Array<{ text?: string; thought?: boolean }> };
+              }>;
+            };
+            try {
+              json = JSON.parse(payload);
+            } catch {
+              continue; // not a complete JSON line — skip
+            }
+            const parts = json.candidates?.[0]?.content?.parts ?? [];
+            for (const part of parts) {
+              // Skip thought parts and empty signature chunks — stream the
+              // answer text only.
+              if (part.text && part.thought !== true) {
+                controller.enqueue(encoder.encode(part.text));
+              }
+            }
+          }
+        }
+        controller.close();
+      } catch (error) {
+        controller.error(error);
+      }
+    },
   });
 }
 

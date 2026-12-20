@@ -60,32 +60,34 @@ export function ChatInterface() {
           const { done, value } = await reader.read();
           if (done) break;
 
-          const chunk = decoder.decode(value, { stream: true });
-          // AI SDK text stream sends lines like: "0:Hello world\n"
-          const lines = chunk.split("\n");
-          for (const line of lines) {
-            if (line.startsWith("0:")) {
-              assistantContent += line.slice(2);
-              setMessages((prev) =>
-                prev.map((m, i) =>
-                  i === assistantIndex ? { ...m, content: assistantContent } : m,
-                ),
-              );
-            }
-          }
+          // The route streams plain text (toTextStreamResponse), so every
+          // decoded chunk is answer text — append it as it arrives.
+          assistantContent += decoder.decode(value, { stream: true });
+          setMessages((prev) =>
+            prev.map((m, i) =>
+              i === assistantIndex ? { ...m, content: assistantContent } : m,
+            ),
+          );
         }
 
         setIsStreaming(false);
       } catch (error) {
         console.error("Chat error:", error);
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            content:
-              "Something went wrong. You can still reach me directly at poudelbibash044@gmail.com or via the contact page.",
-          },
-        ]);
+        setMessages((prev) => {
+          // Drop the optimistic empty bubble if the stream failed before
+          // producing any text, then show the fallback once.
+          const last = prev[prev.length - 1];
+          const withoutEmpty =
+            last?.role === "assistant" && last.content === "" ? prev.slice(0, -1) : prev;
+          return [
+            ...withoutEmpty,
+            {
+              role: "assistant",
+              content:
+                "Something went wrong. You can still reach me directly at poudelbibash044@gmail.com or via the contact page.",
+            },
+          ];
+        });
         setIsStreaming(false);
       }
     },

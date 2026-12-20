@@ -30,12 +30,18 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { message, conversationHistory = [] } = bodySchema.parse(body);
 
-    const result = await generateChatResponse({
+    // A hand-rolled stream over Gemini's SSE endpoint — plain text out.
+    const stream = await generateChatResponse({
       message,
       conversationHistory,
     });
 
-    return result.toDataStreamResponse();
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-cache",
+      },
+    });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return new Response(JSON.stringify({ error: "Invalid request body" }), {
