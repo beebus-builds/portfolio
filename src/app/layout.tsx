@@ -5,6 +5,7 @@ import { PageEffects } from "@/components/effects";
 import { FloatingWhatsApp } from "@/components/floating-whatsapp";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { VoyageHud } from "@/components/voyage-hud";
 import { profile } from "@/lib/content";
 import { site, siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -97,6 +98,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${sans.variable} ${display.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
@@ -118,6 +120,7 @@ export default function RootLayout({
         <SiteFooter />
         <FloatingWhatsApp />
         <BackToTop />
+        <VoyageHud />
       </body>
     </html>
   );

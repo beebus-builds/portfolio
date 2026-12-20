@@ -37,7 +37,7 @@ export function SiteFooter() {
   return (
     <footer // Nearly opaque, with a blur behind it. On the home page the footer sits
       // over the live 3D scene, and at 70% the ship drifted through the text.
-      className="relative z-10 mt-24 border-t border-line/60 bg-void/95 px-6 pt-16 pb-10 backdrop-blur-sm sm:px-10">
+      className="relative z-10 mt-24 border-t border-line/60 bg-void/95 px-6 pt-16 pb-28 backdrop-blur-sm sm:px-10 sm:pb-24">
       <div className="on-space mx-auto max-w-6xl">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">

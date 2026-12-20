@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { FloatingChat } from "@/components/chat/floating-chat";
 import { ConstellationHero } from "@/components/constellation-hero";
 import { SpaceStage } from "@/components/space-stage";
 import { SocialIcons } from "@/components/social-links";
 import { StructuredData } from "@/components/structured-data";
 import { faqs, profile, projects, skillGroups } from "@/lib/content";
+import { pad2, voyageStopById, voyageStops } from "@/lib/voyage";
 
 type Side = "left" | "right";
 
@@ -20,6 +22,7 @@ function Stop({
   children: React.ReactNode;
 }) {
   const right = side === "right";
+  const stop = voyageStopById.get(id);
 
   return (
     <section
@@ -39,7 +42,15 @@ function Stop({
             }`}
             data-reveal
           >
-            <span className="whitespace-nowrap">Passing {world}</span>
+            <span className="whitespace-nowrap">
+              Passing {world}
+              {stop ? (
+                <span className="text-muted">
+                  {" "}
+                  · {pad2(stop.index + 1)}/{pad2(voyageStops.length)}
+                </span>
+              ) : null}
+            </span>
             <span
               aria-hidden="true"
               className={`${right ? "leader sm:leader-left" : "leader"} w-16 sm:w-32`}
@@ -166,11 +177,44 @@ export default function Home() {
               ))}
             </dl>
 
+            <div
+              className="mt-9 max-w-xl border-t border-line/60 pt-4 font-mono text-[10px] tracking-[0.14em] uppercase"
+              data-reveal
+            >
+              <p className="flex items-center gap-3 text-muted">
+                <span className="text-accent">Flight plan</span>
+                <span aria-hidden="true" className="h-px flex-1 bg-line/60" />
+                <span className="text-[9px] tracking-[0.18em]">
+                  {pad2(voyageStops.length)} stops
+                </span>
+              </p>
+              <ol aria-label="Solar system flight plan" className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+                {voyageStops.map((stop, i) => (
+                  <li key={stop.id} className="flex items-center gap-1.5 text-muted">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{
+                        backgroundColor: stop.tint,
+                        boxShadow: `0 0 6px ${stop.tint}`,
+                      }}
+                    />
+                    <span className="text-star">{stop.world}</span>
+                    {i < voyageStops.length - 1 ? (
+                      <span aria-hidden="true" className="ml-1 text-line">
+                        →
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ol>
+            </div>
+
             <p
-              className="scroll-cue mt-12 flex items-center gap-3 font-mono text-[10px] tracking-[0.18em] text-muted uppercase"
+              className="scroll-cue mt-9 flex items-center gap-3 font-mono text-[10px] tracking-[0.18em] text-muted uppercase"
               aria-hidden="true"
             >
-              <span>↓</span> Scroll to explore
+              <span>↓</span> Scroll to launch
             </p>
           </Stop>
         </main>
@@ -334,6 +378,8 @@ export default function Home() {
           <More href="/contact">Other ways to reach me</More>
         </Stop>
       </main>
+
+      <FloatingChat />
     </>
   );
 }

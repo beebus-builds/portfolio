@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ConstellationHero } from "./constellation-hero";
 import { PlanetMount } from "./planet-mount";
 import { absolute } from "@/lib/site";
+import { pad2, stopForWorld, voyageStops } from "@/lib/voyage";
 
 /**
  * Each inner page gets its own world, so moving between pages still feels like
@@ -54,6 +55,7 @@ export function PageShell({
 }) {
   const { texture, tint } = worlds[world];
   const trail: Crumb[] = [{ href: "/", label: "Home" }, ...crumbs];
+  const stop = stopForWorld(world);
 
   return (
     <>
@@ -84,6 +86,36 @@ export function PageShell({
                   <span className="whitespace-nowrap">{eyebrow}</span>
                   <span aria-hidden="true" className={`${trail.length > 1 ? "leader sm:leader-left" : "leader"} w-16 sm:w-32`} />
                 </p>
+
+                {stop ? (
+                  <Link
+                    href={`/#${stop.id}`}
+                    className="group mb-6 inline-flex max-w-full items-center gap-2.5 rounded-full border border-line/80 bg-void/60 px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] text-muted uppercase backdrop-blur-sm transition-colors hover:border-accent/60 hover:text-star"
+                    data-reveal
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{
+                        backgroundColor: stop.tint,
+                        boxShadow: `0 0 8px ${stop.tint}`,
+                      }}
+                    />
+                    <span className="whitespace-nowrap">
+                      Orbiting <span className="text-star">{stop.world}</span>
+                    </span>
+                    <span aria-hidden="true" className="text-line">
+                      /
+                    </span>
+                    <span className="whitespace-nowrap text-accent">
+                      stop {pad2(stop.index + 1)}
+                      <span className="text-muted">/{pad2(voyageStops.length)}</span>
+                    </span>
+                    <span aria-hidden="true" className="text-accent transition-transform group-hover:-translate-x-0.5">
+                      ←
+                    </span>
+                  </Link>
+                ) : null}
               </div>
 
               <h1 className="glow-text font-display text-[clamp(2.4rem,9vw,4.5rem)] leading-[0.95] tracking-tight text-balance">

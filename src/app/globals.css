@@ -82,6 +82,7 @@
     .skip-link,
     .resume-print-hide,
     .floating-whatsapp,
+    .voyage-hud,
     .back-to-top {
       display: none !important;
     }
