@@ -1,4 +1,4 @@
-import { generateChatResponse } from "@/lib/rag";
+import { generateChatResponse, checkChatRateLimit } from "@/lib/rag";
 import { z } from "zod";
 
 const bodySchema = z.object({
@@ -15,6 +15,18 @@ const bodySchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    // Rate limit per IP before touching the database or the model, so an
+    // anonymous script cannot burn Gemini quota on the owner's key.
+    const forwarded = request.headers.get("x-forwarded-for");
+    const ip = (forwarded?.split(",")[0] ?? "unknown").trim();
+    const allowed = await checkChatRateLimit(ip);
+    if (!allowed) {
+      return new Response(
+        JSON.stringify({ error: "Too many requests. Please try again in an hour." }),
+        { status: 429, headers: { "Content-Type": "application/json" } },
+      );
+    }
+
     const body = await request.json();
     const { message, conversationHistory = [] } = bodySchema.parse(body);
 
