@@ -82,8 +82,9 @@
     .skip-link,
     .resume-print-hide,
     .floating-whatsapp,
-    .voyage-hud,
-    .back-to-top {
+    .floating-chat,
+    .back-to-top,
+    .voyage-hud {
       display: none !important;
     }
 
@@ -162,6 +163,32 @@
   transition:
     opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --- Hero entrance. Pure CSS on purpose: the first paint must already
+   carry the name and the pitch. The scroll-reveal above waits for JavaScript
+   to prove it can show content again — the hero never waits for anything.
+   The stagger comes from --hero-delay, set inline per element. --- */
+.hero-enter {
+  opacity: 0;
+  transform: translateY(22px);
+  animation: hero-rise 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--hero-delay, 0ms);
+}
+
+@keyframes hero-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .hero-enter {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
 }
 
 .skip-link {
@@ -466,6 +493,12 @@
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .hero-enter {
+    opacity: 1;
+    transform: none;
+    animation: none;
   }
 
   .marquee,

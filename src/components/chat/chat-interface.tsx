@@ -18,14 +18,14 @@ export function ChatInterface() {
     },
   ]);
   const [isStreaming, setIsStreaming] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
+  // Keep the newest message in view. scrollTo on the scroll container itself —
+  // scrollIntoView would also try to scroll the page behind the panel.
   useEffect(() => {
-    scrollToBottom();
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, isStreaming]);
 
   const handleSend = useCallback(
@@ -95,8 +95,11 @@ export function ChatInterface() {
   );
 
   return (
-    <div className="space-y-1">
-      <div className="flex-1 overflow-y-auto pr-2 scroll-smooth" ref={messagesEndRef}>
+    <div className="flex h-full min-h-0 flex-col">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto pr-2 scroll-smooth"
+        ref={scrollRef}
+      >
         {messages.map((msg, i) => (
           <div key={i} className="mb-2">
             <MessageBubble role={msg.role} content={msg.content} />

@@ -166,3 +166,19 @@ export function ArrowUpIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export function ChatIcon(props: IconProps) {
+  return (
+    <Svg {...props} stroke>
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+    </Svg>
+  );
+}
+
+export function CloseIcon(props: IconProps) {
+  return (
+    <Svg {...props} stroke>
+      <path d="M18 6 6 18M6 6l12 12" />
+    </Svg>
+  );
+}

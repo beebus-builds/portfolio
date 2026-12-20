@@ -25,7 +25,6 @@ export const navItems = [
   { href: "/resume", label: "Resume" },
   { href: "/skills", label: "Skills" },
   { href: "/faq", label: "FAQ" },
-  { href: "/chat", label: "Chat" },
   { href: "/contact", label: "Contact" },
 ];
 

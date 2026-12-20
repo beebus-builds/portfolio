@@ -119,109 +119,131 @@ export default function Home() {
       <StructuredData />
       <SpaceStage />
 
-      {/* Hero section with constellation background */}
-      <section className="relative min-h-screen flex items-center justify-center pt-32 sm:pt-40">
-        <ConstellationHero height={800} nebula shootingStars className="opacity-30" />
-
-        {/* Content */}
-        <main id="main" className="relative z-10 mx-auto max-w-6xl px-6 sm:px-10">
-          <Stop id="top" side="left" world="Saturn">
-            <div className="mb-5 flex items-center gap-3" data-reveal>
-              <Image
-                src="/icon.jpg"
-                alt=""
-                width={52}
-                height={52}
-                priority
-                className="size-12 rounded-full border border-line object-cover object-[center_40%]"
-              />
-              <p className="font-mono text-[10px] tracking-[0.16em] text-accent uppercase">
-                {profile.role} · {profile.status}
-              </p>
-            </div>
-
-            <h1
-              className="glow-text mt-4 w-full font-display text-[clamp(2.5rem,11vw,6.5rem)] leading-[0.9] tracking-tight sm:mt-5 sm:w-[118%] sm:leading-[0.86]"
-              data-reveal
-            >
-              {profile.name}
-            </h1>
-
-            <p className="mt-7 max-w-lg text-lg leading-relaxed text-muted" data-reveal>
-              {profile.intro}
-            </p>
-
-            <div className="mt-9 flex flex-wrap items-center gap-4" data-reveal>
-              <Link
-                href="/work"
-                className="rounded border border-accent bg-accent px-5 py-2.5 font-mono text-[11px] tracking-[0.14em] text-void uppercase transition hover:border-star hover:bg-star"
-              >
-                See the work
-              </Link>
-              <Link
-                href="/about"
-                className="rounded border border-line px-5 py-2.5 font-mono text-[11px] tracking-[0.14em] text-star uppercase transition hover:border-accent hover:text-accent"
-              >
-                About me
-              </Link>
-            </div>
-
-            <dl className="mt-10 flex flex-wrap gap-x-8 gap-y-4" data-reveal>
-              {readouts.map((item) => (
-                <div key={item.label}>
-                  <dt className="font-mono text-[9px] tracking-[0.14em] text-muted uppercase">
-                    {item.label}
-                  </dt>
-                  <dd className="mt-1.5 text-sm text-star">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <div
-              className="mt-9 max-w-xl border-t border-line/60 pt-4 font-mono text-[10px] tracking-[0.14em] uppercase"
-              data-reveal
-            >
-              <p className="flex items-center gap-3 text-muted">
-                <span className="text-accent">Flight plan</span>
-                <span aria-hidden="true" className="h-px flex-1 bg-line/60" />
-                <span className="text-[9px] tracking-[0.18em]">
-                  {pad2(voyageStops.length)} stops
-                </span>
-              </p>
-              <ol aria-label="Solar system flight plan" className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-                {voyageStops.map((stop, i) => (
-                  <li key={stop.id} className="flex items-center gap-1.5 text-muted">
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full"
-                      style={{
-                        backgroundColor: stop.tint,
-                        boxShadow: `0 0 6px ${stop.tint}`,
-                      }}
-                    />
-                    <span className="text-star">{stop.world}</span>
-                    {i < voyageStops.length - 1 ? (
-                      <span aria-hidden="true" className="ml-1 text-line">
-                        →
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
-              </ol>
-            </div>
-
-            <p
-              className="scroll-cue mt-9 flex items-center gap-3 font-mono text-[10px] tracking-[0.18em] text-muted uppercase"
-              aria-hidden="true"
-            >
-              <span>↓</span> Scroll to launch
-            </p>
-          </Stop>
-        </main>
-      </section>
-
-      {/* Rest of the page content */}
       <main id="main" className="relative z-10">
+        {/* Hero — the entrance is pure CSS (.hero-enter), so the first paint
+            already carries the name and the pitch. Nothing here waits for
+            hydration, an observer, or a fade deciding whether to exist.
+            data-stop keeps the ship's flight path and the voyage HUD intact. */}
+        <section
+          id="top"
+          data-stop
+          data-section
+          className="relative flex min-h-svh items-center px-5 pt-24 pb-16 sm:px-10 sm:pt-28 sm:pb-20"
+        >
+          <ConstellationHero height={800} nebula shootingStars className="opacity-30" />
+
+          <div className="scrim on-space mx-auto w-full max-w-6xl">
+            <div className="w-full max-w-[34rem]">
+              <div
+                className="hero-enter mb-5 flex items-center gap-3"
+                style={{ ["--hero-delay" as string]: "0ms" }}
+              >
+                <Image
+                  src="/icon.jpg"
+                  alt=""
+                  width={52}
+                  height={52}
+                  priority
+                  className="size-12 rounded-full border border-line object-cover object-[center_40%]"
+                />
+                <p className="font-mono text-[10px] tracking-[0.16em] text-accent uppercase">
+                  {profile.role} · {profile.status}
+                </p>
+              </div>
+
+              <h1
+                className="hero-enter glow-text font-display text-[clamp(2.5rem,11vw,6.5rem)] leading-[0.95] tracking-tight text-balance"
+                style={{ ["--hero-delay" as string]: "90ms" }}
+              >
+                {profile.name}
+              </h1>
+
+              <p
+                className="hero-enter mt-6 max-w-lg text-lg leading-relaxed text-muted"
+                style={{ ["--hero-delay" as string]: "180ms" }}
+              >
+                {profile.intro}
+              </p>
+
+              <div
+                className="hero-enter mt-8 flex flex-wrap items-center gap-4"
+                style={{ ["--hero-delay" as string]: "280ms" }}
+              >
+                <Link
+                  href="/work"
+                  className="rounded border border-accent bg-accent px-5 py-2.5 font-mono text-[11px] tracking-[0.14em] text-void uppercase transition hover:border-star hover:bg-star"
+                >
+                  See the work
+                </Link>
+                <Link
+                  href="/about"
+                  className="rounded border border-line px-5 py-2.5 font-mono text-[11px] tracking-[0.14em] text-star uppercase transition hover:border-accent hover:text-accent"
+                >
+                  About me
+                </Link>
+              </div>
+
+              <dl
+                className="hero-enter mt-9 flex flex-wrap gap-x-8 gap-y-4"
+                style={{ ["--hero-delay" as string]: "380ms" }}
+              >
+                {readouts.map((item) => (
+                  <div key={item.label}>
+                    <dt className="font-mono text-[9px] tracking-[0.14em] text-muted uppercase">
+                      {item.label}
+                    </dt>
+                    <dd className="mt-1.5 text-sm text-star">{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div
+                className="hero-enter mt-8 max-w-xl border-t border-line/60 pt-4 font-mono text-[10px] tracking-[0.14em] uppercase"
+                style={{ ["--hero-delay" as string]: "470ms" }}
+              >
+                <p className="flex items-center gap-3 text-muted">
+                  <span className="text-accent">Flight plan</span>
+                  <span aria-hidden="true" className="h-px flex-1 bg-line/60" />
+                  <span className="text-[9px] tracking-[0.18em]">
+                    {pad2(voyageStops.length)} stops
+                  </span>
+                </p>
+                <ol
+                  aria-label="Solar system flight plan"
+                  className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2"
+                >
+                  {voyageStops.map((stop, i) => (
+                    <li key={stop.id} className="flex items-center gap-1.5 text-muted">
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{
+                          backgroundColor: stop.tint,
+                          boxShadow: `0 0 6px ${stop.tint}`,
+                        }}
+                      />
+                      <span className="text-star">{stop.world}</span>
+                      {i < voyageStops.length - 1 ? (
+                        <span aria-hidden="true" className="ml-1 text-line">
+                          →
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <p
+                className="scroll-cue mt-8 flex items-center gap-3 font-mono text-[10px] tracking-[0.18em] text-muted uppercase"
+                aria-hidden="true"
+              >
+                <span>↓</span> Scroll to launch
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* The voyage continues — each stop below is a scroll-revealed section */}
         <Stop id="about" side="right" world="Earth">
           <Head index="01" label="About" side="right" title="Who you'd be working with" />
 
