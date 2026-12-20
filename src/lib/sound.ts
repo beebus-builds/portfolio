@@ -27,9 +27,19 @@ let musicBus: GainNode | null = null;
 let sfxBus: GainNode | null = null;
 let delaySend: GainNode | null = null;
 let droneFilter: BiquadFilterNode | null = null;
-let thrusterOsc: OscillatorNode | null = null;
-let thrusterFilter: BiquadFilterNode | null = null;
-let thrusterGain: GainNode | null = null;
+
+/** The layers of the ship's engine, mixed into one gain the ship drives. */
+interface ThrusterRig {
+  gain: GainNode;
+  filter: BiquadFilterNode;
+  sub: OscillatorNode;
+  saw: OscillatorNode;
+  tri: OscillatorNode;
+  hissFilter: BiquadFilterNode;
+  hissGain: GainNode;
+}
+
+let thruster: ThrusterRig | null = null;
 
 let melodyTimer: number | null = null;
 let lastNote = -1;
@@ -130,24 +140,105 @@ function ensureContext(): AudioContext | null {
   driftGain.connect(droneFilter.frequency);
   drift.start();
 
-  // Thruster chain: a soft sawtooth that the ship's useFrame drives.
+  // Thruster chain: a small rocket engine rather than a single buzz.
+  //  - three detuned low oscillators (sub, saw, triangle) for the body,
+  //    with a slow wobble so the idle engine never sits perfectly still
+  //  - a looping noise layer for the exhaust, opened up by the throttle
+  //  - one lowpass whose cutoff sweeps up as the burn gets harder
+  // Everything lands on a single gain that the ship's useFrame drives.
   sfxBus = ctx.createGain();
   sfxBus.gain.value = 1;
   sfxBus.connect(master);
-  thrusterFilter = ctx.createBiquadFilter();
-  thrusterFilter.type = "lowpass";
-  thrusterFilter.frequency.value = 480;
-  thrusterGain = ctx.createGain();
-  thrusterGain.gain.value = 0;
-  thrusterFilter.connect(thrusterGain);
-  thrusterGain.connect(sfxBus);
-  thrusterOsc = ctx.createOscillator();
-  thrusterOsc.type = "sawtooth";
-  thrusterOsc.frequency.value = 78;
-  thrusterOsc.connect(thrusterFilter);
-  thrusterOsc.start();
+
+  const core = ctx.createGain();
+  core.gain.value = 0.5;
+  const filter = ctx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = 260;
+  filter.Q.value = 0.7;
+  core.connect(filter);
+
+  const sub = ctx.createOscillator();
+  sub.type = "sine";
+  sub.frequency.value = 36;
+  const subGain = ctx.createGain();
+  subGain.gain.value = 0.55;
+  sub.connect(subGain);
+  subGain.connect(core);
+
+  const saw = ctx.createOscillator();
+  saw.type = "sawtooth";
+  saw.frequency.value = 58;
+  const sawGain = ctx.createGain();
+  sawGain.gain.value = 0.3;
+  saw.connect(sawGain);
+  sawGain.connect(core);
+
+  const tri = ctx.createOscillator();
+  tri.type = "triangle";
+  tri.frequency.value = 87;
+  tri.detune.value = 7;
+  const triGain = ctx.createGain();
+  triGain.gain.value = 0.26;
+  tri.connect(triGain);
+  triGain.connect(core);
+
+  const wobble = ctx.createOscillator();
+  wobble.frequency.value = 0.37;
+  const wobbleGain = ctx.createGain();
+  wobbleGain.gain.value = 0.06;
+  wobble.connect(wobbleGain);
+  wobbleGain.connect(core.gain);
+
+  const hiss = ctx.createBufferSource();
+  hiss.buffer = makeThrusterNoise(ctx);
+  hiss.loop = true;
+  const hissFilter = ctx.createBiquadFilter();
+  hissFilter.type = "bandpass";
+  hissFilter.frequency.value = 420;
+  hissFilter.Q.value = 0.8;
+  const hissGain = ctx.createGain();
+  hissGain.gain.value = 0;
+  hiss.connect(hissFilter);
+  hissFilter.connect(hissGain);
+
+  const gain = ctx.createGain();
+  gain.gain.value = 0;
+  filter.connect(gain);
+  hissGain.connect(gain);
+  gain.connect(sfxBus);
+
+  sub.start();
+  saw.start();
+  tri.start();
+  wobble.start();
+  hiss.start();
+
+  thruster = { gain, filter, sub, saw, tri, hissFilter, hissGain };
 
   return ctx;
+}
+
+/**
+ * Two seconds of looping pink-ish noise. White noise alone hisses like a
+ * broken speaker; rolled off with the usual three-pole filter it reads as
+ * moving air, which is what the exhaust layer needs.
+ */
+function makeThrusterNoise(context: AudioContext): AudioBuffer {
+  const length = Math.floor(context.sampleRate * 2);
+  const buffer = context.createBuffer(1, length, context.sampleRate);
+  const data = buffer.getChannelData(0);
+  let b0 = 0;
+  let b1 = 0;
+  let b2 = 0;
+  for (let i = 0; i < length; i++) {
+    const white = Math.random() * 2 - 1;
+    b0 = 0.99765 * b0 + white * 0.099046;
+    b1 = 0.963 * b1 + white * 0.2965164;
+    b2 = 0.57 * b2 + white * 1.0526913;
+    data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.25;
+  }
+  return buffer;
 }
 
 function pickNote(): number {
@@ -290,16 +381,35 @@ export const Sound = {
   },
 
   /**
-   * Drives the thruster from the ship's useFrame. `intensity` is roughly
+   * Drives the ship's engine from useFrame. `intensity` is roughly
    * 0 (idle) to 1.6 (hard throttle).
    */
   setThruster(intensity: number) {
-    if (!ctx || !thrusterGain || !thrusterOsc || !thrusterFilter) return;
+    if (!ctx || !thruster) return;
     const t = ctx.currentTime;
     const level = Math.max(0, Math.min(1.6, intensity));
-    const targetGain = playing ? 0.07 + level * 0.14 : 0;
-    thrusterGain.gain.setTargetAtTime(targetGain, t, 0.08);
-    thrusterOsc.frequency.setTargetAtTime(70 + level * 130, t, 0.09);
-    thrusterFilter.frequency.setTargetAtTime(400 + level * 280, t, 0.1);
+    const burn = Math.min(1, level / 1.2);
+
+    // A soft hum at idle; the throttle opens the whole engine up.
+    const target = playing ? 0.085 + level * 0.2 : 0;
+    thruster.gain.gain.setTargetAtTime(target, t, 0.08);
+
+    // Pitch climbs with throttle, but the sub stays low so it keeps its weight.
+    thruster.sub.frequency.setTargetAtTime(36 + level * 14, t, 0.12);
+    thruster.saw.frequency.setTargetAtTime(58 + level * 26, t, 0.1);
+    thruster.tri.frequency.setTargetAtTime(87 + level * 38, t, 0.1);
+
+    // Cutoff sweeps from a muffled idle to an open, brighter burn.
+    thruster.filter.frequency.setTargetAtTime(260 + level * 1150, t, 0.1);
+
+    // Exhaust air: barely there at idle, prominent on a hard burn.
+    thruster.hissGain.gain.setTargetAtTime(0.01 + burn * 0.11, t, 0.09);
+    thruster.hissFilter.frequency.setTargetAtTime(420 + level * 1200, t, 0.1);
+  },
+
+  /** Fades the engine out, e.g. when the ship unmounts off the home page. */
+  stopThruster() {
+    if (!ctx || !thruster) return;
+    thruster.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
   },
 };

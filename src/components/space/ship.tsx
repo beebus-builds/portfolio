@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import {
@@ -57,6 +57,10 @@ export function Ship() {
   const flame = useRef<Mesh>(null);
   const glow = useRef<PointLight>(null);
   const audioClock = useRef(0);
+
+  // Leaving the home page unmounts the ship; without this the engine would
+  // keep its last throttle level because nothing is left calling useFrame.
+  useEffect(() => () => Sound.stopThruster(), []);
 
   useFrame((state, delta) => {
     const group_ = group.current;
