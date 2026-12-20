@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SocialIcons } from "@/components/social-links";
+import { SoundToggle } from "@/components/sound-toggle";
 import { profile } from "@/lib/content";
 
 /**
@@ -62,7 +63,7 @@ export function SiteHeader() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-void via-void/85 to-transparent pb-10">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4 sm:px-10">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-4 sm:gap-6 sm:px-10">
         <Link
           href="/"
           aria-label={`${profile.name} home`}
@@ -97,6 +98,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <SoundToggle />
           <Link
             href="/contact"
             className="on-space hidden shrink-0 rounded border border-accent/50 px-4 py-2 font-mono text-[10px] tracking-[0.12em] text-accent uppercase transition hover:bg-accent hover:text-void sm:inline-block"

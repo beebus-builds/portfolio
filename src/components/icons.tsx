@@ -148,3 +148,21 @@ export function CalendarIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export function MusicIcon(props: IconProps) {
+  return (
+    <Svg {...props} stroke>
+      <path d="M9 17V6l8-1.5V15" />
+      <circle cx="6.5" cy="17" r="2.5" />
+      <circle cx="14.5" cy="15" r="2.5" />
+    </Svg>
+  );
+}
+
+export function ArrowUpIcon(props: IconProps) {
+  return (
+    <Svg {...props} stroke>
+      <path d="M12 19V5M5 12l7-7 7 7" />
+    </Svg>
+  );
+}

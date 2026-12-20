@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { Sound } from "@/lib/sound";
 
 const commands = [
   { command: "$ npm create next-app@latest", delay: 2500 },
@@ -30,17 +31,7 @@ export function ReadingTerminal({ onComplete }: TypingTerminalProps) {
   const [commandIndex, setCommandIndex] = useState(0);
   const [isTyping, setIsTyping] = useState(false);
   const [showCursor, setShowCursor] = useState(true);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  // Audio for typing sounds
-  useEffect(() => {
-    const audio = new Audio();
-    audio.src = "/sounds/typing.mp3";
-    audio.volume = 0.3;
-    audio.preload = "auto";
-    audioRef.current = audio;
-  }, []);
 
   // Cursor blinking
   useEffect(() => {
@@ -58,16 +49,7 @@ export function ReadingTerminal({ onComplete }: TypingTerminalProps) {
   }, [displayedLines, currentLine]);
 
   const playKeySound = () => {
-    if (audioRef.current && Math.random() > 0.3) {
-      try {
-        // Clone to allow overlapping sounds
-        const sound = audioRef.current.cloneNode() as HTMLAudioElement;
-        sound.volume = 0.2 + Math.random() * 0.2;
-        sound.play().catch(() => {});
-      } catch {
-        // Ignore audio errors (user disabled, etc)
-      }
-    }
+    Sound.click();
   };
 
   useEffect(() => {
@@ -82,7 +64,7 @@ export function ReadingTerminal({ onComplete }: TypingTerminalProps) {
     const { command, delay } = cmd;
 
     let charIndex = 0;
-    let currentLineChar = "";
+    const currentLineChar = "";
 
     const typeChar = () => {
       if (charIndex < command.length) {

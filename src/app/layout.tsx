@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Instrument_Serif, Anonymous_Pro } from "next/font/google";
+import { BackToTop } from "@/components/back-to-top";
 import { PageEffects } from "@/components/effects";
 import { FloatingWhatsApp } from "@/components/floating-whatsapp";
 import { SiteFooter } from "@/components/site-footer";
@@ -116,6 +117,7 @@ export default function RootLayout({
         {children}
         <SiteFooter />
         <FloatingWhatsApp />
+        <BackToTop />
       </body>
     </html>
   );

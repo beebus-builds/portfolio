@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ConstellationHero } from "./constellation-hero";
 import { PlanetMount } from "./planet-mount";
 import { absolute } from "@/lib/site";
 
@@ -60,52 +61,8 @@ export function PageShell({
 
       {/* Hero section with constellation background */}
       <section className="relative min-h-[400px] pt-32 sm:pt-40">
-        {/* Constellation background */}
-        <div 
-          className="absolute inset-0 overflow-hidden pointer-events-none"
-          aria-hidden="true"
-        >
-          <svg 
-            className="absolute w-full h-full" 
-            viewBox="0 0 1200 400"
-            preserveAspectRatio="none"
-          >
-            {/* Milky Way style gradient */}
-            <defs>
-              <linearGradient id="starfield" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#080b12" />
-                <stop offset="50%" stopColor="#101722" />
-                <stop offset="100%" stopColor="#080b12" />
-              </linearGradient>
-            </defs>
-            <rect width="1200" height="400" fill="url(#starfield)" />
-            
-            {/* Constellation points */}
-            {Array.from({ length: 40 }).map((_, i) => {
-              const x = Math.random() * 1200;
-              const y = Math.random() * 400;
-              const size = Math.random() * 2 + 0.5;
-              const opacity = Math.random() * 0.5 + 0.3;
-              const hue = Math.floor(Math.random() * 60) + 180;
-              return (
-                <circle
-                  key={i}
-                  cx={x}
-                  cy={y}
-                  r={size}
-                  fill={`hsl(${hue}, 70%, 85%, ${opacity})`}
-                />
-              );
-            })}
-            
-            {/* Connecting lines for some constellations */}
-            <line x1="200" y1="100" x2="300" y2="150" stroke="#6ec6ff" strokeWidth="0.5" opacity="0.3" />
-            <line x1="300" y1="150" x2="400" y2="120" stroke="#6ec6ff" strokeWidth="0.5" opacity="0.3" />
-            <line x1="800" y1="200" x2="900" y2="250" stroke="#ff8f5e" strokeWidth="0.5" opacity="0.3" />
-            <line x1="900" y1="250" x2="1000" y2="180" stroke="#ff8f5e" strokeWidth="0.5" opacity="0.3" />
-          </svg>
-        </div>
-        
+        <ConstellationHero height={400} />
+
         {/* Content */}
         <div className="relative z-10 mx-auto max-w-6xl px-6 sm:px-10">
           <div className="mt-16 grid items-center gap-10 sm:mt-20 lg:grid-cols-[minmax(0,1fr)_18rem]">

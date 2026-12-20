@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ConstellationHero } from "@/components/constellation-hero";
 import { SpaceStage } from "@/components/space-stage";
 import { SocialIcons } from "@/components/social-links";
 import { StructuredData } from "@/components/structured-data";
@@ -109,63 +110,8 @@ export default function Home() {
 
       {/* Hero section with constellation background */}
       <section className="relative min-h-screen flex items-center justify-center pt-32 sm:pt-40">
-        {/* Constellation background */}
-        <div 
-          className="absolute inset-0 overflow-hidden pointer-events-none opacity-30"
-          aria-hidden="true"
-        >
-          <svg 
-            className="absolute w-full h-full" 
-            viewBox="0 0 1200 800"
-            preserveAspectRatio="none"
-          >
-            {/* Deep space gradient */}
-            <defs>
-              <linearGradient id="starfieldHero" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#080b12" />
-                <stop offset="50%" stopColor="#101722" />
-                <stop offset="100%" stopColor="#080b12" />
-              </linearGradient>
-              <radialGradient id="nebula" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#e8ad58" stopOpacity="0.1" />
-                <stop offset="100%" stopColor="#e8ad58" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <rect width="1200" height="800" fill="url(#starfieldHero)" />
-            
-            {/* Nebula clouds */}
-            <circle cx="200" cy="200" r="120" fill="url(#nebula)" />
-            <circle cx="800" cy="300" r="150" fill="url(#nebula)" />
-            
-            {/* Constellation points */}
-            {Array.from({ length: 60 }).map((_, i) => {
-              const x = Math.random() * 1200;
-              const y = Math.random() * 800;
-              const size = Math.random() * 1.5 + 0.3;
-              const opacity = Math.random() * 0.4 + 0.3;
-              return (
-                <circle
-                  key={i}
-                  cx={x}
-                  cy={y}
-                  r={size}
-                  fill="#ffffff"
-                  opacity={opacity}
-                />
-              );
-            })}
-            
-            {/* Constellation lines */}
-            <g stroke="#e8ad58" strokeWidth="0.3" opacity="0.2">
-              <line x1="300" y1="200" x2="400" y2="250" />
-              <line x1="400" y1="250" x2="500" y2="220" />
-              <line x1="100" y1="400" x2="200" y2="450" />
-              <line x1="700" y1="300" x2="800" y2="350" />
-              <line x1="600" y1="100" x2="700" y2="150" />
-            </g>
-          </svg>
-        </div>
-        
+        <ConstellationHero height={800} nebula shootingStars className="opacity-30" />
+
         {/* Content */}
         <main id="main" className="relative z-10 mx-auto max-w-6xl px-6 sm:px-10">
           <Stop id="top" side="left" world="Saturn">
